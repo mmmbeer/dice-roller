@@ -1,3 +1,5 @@
+import {projectBounds} from './die-projection.js?v=b507e1207e51'
+import {natural} from './naturals.js?v=9e79175408d4'
 import {THREE} from '../vendor/three.js?v=16c0398441ea'
 
 // Reproject the engraved digits from the original face UVs. This also follows
@@ -48,9 +50,17 @@ export function faceStamp(die,side,value,camera,rect,stage){
     }
   }
   digitMask(ctx,side,scale,half)
-  const x=rect.left-stage.left+(1+center.x)*rect.width/2
-  const y=rect.top-stage.top+(1-center.y)*rect.height/2
-  return {canvas,size,left:x-half,top:y-half,
+  const dx=rect.left-stage.left,dy=rect.top-stage.top
+  const x=dx+(1+center.x)*rect.width/2
+  const y=dy+(1-center.y)*rect.height/2
+  // A triangular face shifts relative to the whole die with yaw and perspective.
+  // Keep the engraving's coordinates for the light mask and departing number.
+  let dieCenter
+  if(natural(side,value)){
+    const bounds=projectBounds(die,camera,rect.width,rect.height)
+    dieCenter={x:dx+bounds.left+bounds.width/2,y:dy+bounds.top+bounds.height/2}
+  }
+  return {canvas,size,dieCenter,left:x-half,top:y-half,
     x:side===4?x:x+(left+right)/2-half,y:side===4?y:y+(top+bottom)/2-half}
 }
 

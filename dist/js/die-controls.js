@@ -1,30 +1,11 @@
-import {THREE} from '../vendor/three.js?v=16c0398441ea'
+import {projectBounds} from './die-projection.js?v=b507e1207e51'
 import {slots} from './roll.js?v=0911e04816d4'
-
-// Bevels and adjacent triangles share vertex positions. Project each once.
-const indices=new WeakMap()
-export function uniqueVertices(vertices){
-  if(indices.has(vertices))return indices.get(vertices)
-  const points=new Map()
-  for(let i=0;i<vertices.count;i++){
-    const key=vertices.getX(i)+','+vertices.getY(i)+','+vertices.getZ(i)
-    points.set(key,i)
-  }
-  const result=[...points.values()]
-  indices.set(vertices,result)
-  return result
-}
 
 // Build a screen-space hit region from each resting mesh. No raycasting or
 // pointer tracking is needed while the dice are moving.
 function silhouette(die,camera,w,h){
-  const point=new THREE.Vector3(),vertices=die.geometry.getAttribute('position')
   const dots=[]
-  die.updateMatrixWorld()
-  for(const i of uniqueVertices(vertices)){
-    point.fromBufferAttribute(vertices,i).applyMatrix4(die.matrixWorld).project(camera)
-    dots.push([(point.x+1)*w/2,(1-point.y)*h/2])
-  }
+  const {left:x,top:y,width,height}=projectBounds(die,camera,w,h,dots)
   dots.sort((a,b)=>a[0]-b[0]||a[1]-b[1])
   function half(points){
     const path=[]
@@ -39,8 +20,6 @@ function silhouette(die,camera,w,h){
     return path.slice(0,-1)
   }
   const hull=half(dots).concat(half(dots.reverse()))
-  const x=Math.min(...hull.map(p=>p[0])),y=Math.min(...hull.map(p=>p[1]))
-  const width=Math.max(...hull.map(p=>p[0]))-x,height=Math.max(...hull.map(p=>p[1]))-y
   const polygon=hull.map(([u,v])=>((u-x)*100/width).toFixed(2)+'% '+((v-y)*100/height).toFixed(2)+'%')
   return {left:x+'px',top:y+'px',width:width+'px',height:height+'px',clipPath:'polygon('+polygon.join(',')+')'}
 }

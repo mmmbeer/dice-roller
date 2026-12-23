@@ -1,8 +1,8 @@
-import {draw} from './tally-drawing.js?v=6f84bb70a055'
-import {natural,timeEntries,drawNatural,gold,blue} from './naturals.js?v=320452493a6e'
+import {draw} from './tally-drawing.js?v=b04c8f1938e6'
+import {natural,timeEntries,drawNatural,gold,blue} from './naturals.js?v=9e79175408d4'
 import {particleProfile} from './dice-particle-profiles.js?v=92bf0e709517'
 
-import {contributions,resultToken} from './results.js?v=c4b29986a875'
+import {contributions,resultToken} from './results.js?v=a271f6b2b160'
 export {contributions}
 
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -21,7 +21,6 @@ function mountBoard(stage,status,entries,baseline,accent){
   const width=stage.clientWidth,height=stage.clientHeight,dpr=Math.min(2,devicePixelRatio)
   canvas.width=width*dpr;canvas.height=height*dpr
   const ctx=canvas.getContext('2d')
-  ctx.scale(dpr,dpr)
   const board=document.createElement('div')
   board.className='tally'
   board.setAttribute('aria-hidden','true')
@@ -40,13 +39,14 @@ function mountBoard(stage,status,entries,baseline,accent){
   const compact=list.scrollWidth>list.clientWidth+1
   if(compact)list.classList.add('compact')
   stage.append(canvas)
-  return {canvas,board,ctx,width,height,list,counter,compact}
+  const area=canvas.getBoundingClientRect()
+  ctx.scale(canvas.width/area.width,canvas.height/area.height)
+  return {canvas,board,ctx,width,height,list,counter,compact,area}
 }
 
-function planPaths(stage,entries,view,change,total,{width,compact,counter}){
-  const stageBox=stage.getBoundingClientRect()
+function planPaths(entries,view,change,total,{area,width,height,compact,counter}){
   const totalBox=counter.getBoundingClientRect()
-  const center=box=>({x:box.left+box.width/2-stageBox.left,y:box.top+box.height/2-stageBox.top})
+  const center=box=>({x:box.left+box.width/2-area.left,y:box.top+box.height/2-area.top})
   const countTime=timeEntries(entries,width)
   entries.forEach((item,i)=>{
     if(item.held)return
@@ -119,7 +119,7 @@ export async function tally(result,view,stage,status,onAdd){
   const {accent,shape}=palette(view,stage)
   const ui=mountBoard(stage,status,entries,baseline,accent)
   try{
-    const countTime=planPaths(stage,entries,view,change,result.total,ui)
+    const countTime=planPaths(entries,view,change,result.total,ui)
     await animate(stage,entries,ui,{baseline,accent,shape,countTime,onAdd})
   }finally{
     ui.canvas.remove()

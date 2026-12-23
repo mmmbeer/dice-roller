@@ -1,6 +1,6 @@
 import {THREE} from '../vendor/three.js?v=16c0398441ea'
 import {gridPosition} from './tray-layout.js?v=a1e97983120d'
-import {separate,singleLanding} from './throw-physics.js?v=1eaeac8dbcef'
+import {separate,singleLanding} from './throw-physics.js?v=0f00a6def41b'
 
 const zAxis=new THREE.Vector3(0,0,1)
 export function faceUp(die,side,value,angle){
@@ -74,13 +74,16 @@ export function groupTargets(meshes,dice,bounds,faces){
 
 export function settleDice(targets,render){
   // Return false when the caller only needs to repaint a resized canvas.
-  if(targets.every(({origin,target})=>origin.distanceToSquared(target)<.01))return false
+  const distance=Math.sqrt(Math.max(...targets.map(({origin,target})=>origin.distanceToSquared(target))))
+  if(distance<.5)return false
+  const duration=Math.min(380,135+distance*.48)
   const start=performance.now()
   return new Promise((resolve,reject)=>{
     function settle(now){
-      const fraction=Math.min(1,Math.max(0,now-start)/260)
+      const fraction=Math.min(1,Math.max(0,now-start)/duration)
+      const progress=fraction*fraction*(3-2*fraction)
       for(const {d,origin,target} of targets){
-        d.position.lerpVectors(origin,target,1-(1-fraction)**3)
+        d.position.lerpVectors(origin,target,progress)
       }
       try{render(now,fraction===1)}catch(error){reject(error);return}
       if(fraction<1)requestAnimationFrame(settle)
