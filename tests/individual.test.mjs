@@ -61,3 +61,15 @@ test('A crowded landing clears the locked dice and stays in bounds',()=>{
  assert.ok(held.every(p=>Math.hypot(target.x-p.x,target.y-p.y)>=118))
  assert.deepEqual(held,original)
 })
+
+test('The roll count tracks logical dice across held and repeated percentile digits',()=>{
+  const preview=generate({6:1,100:2},true)
+  assert.equal(preview.rolled,0)
+  const tens=reroll(preview,1)
+  const units=reroll(tens,2)
+  assert.equal(tens.rolled,1)
+  assert.equal(units.rolled,1)
+  assert.equal(reroll(units,0).rolled,2)
+  const large=generate({4:9999,20:9999})
+  assert.equal(reroll(large,0).rolled,large.size)
+})

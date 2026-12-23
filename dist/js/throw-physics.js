@@ -1,3 +1,5 @@
+import {guideTumble} from './tumble.js?v=fb6dcd1ce113'
+
 // Convert a phone impulse to a throw in Dice Box world units.
 export function impulse(push,bounds,random=Math.random){
   const {x,y}=bounds
@@ -47,7 +49,8 @@ export function contain(body,radius,bounds,cameraZ,impact){
 }
 
 // Simulate only the visible throw. Later sensor reversals feed the same moving bodies.
-export function simulateThrow(box,bounds,push,render,dice=box.diceList,impact){
+export function simulateThrow(box,bounds,push,render,dice,impact,faces){
+  const guides=dice.map((die,i)=>guideTumble(die.body,faces[i].face))
   const started=performance.now()
   let previous=started,elapsed=0,remainder=0,lastPush=0
   const radii=dice.map(d=>{
@@ -59,6 +62,7 @@ export function simulateThrow(box,bounds,push,render,dice=box.diceList,impact){
     lastPush=elapsed
     const base=Math.random()*2*Math.PI
     for(const [i,die] of dice.entries()){
+      guides[i].reset()
       const b=die.body
       const {velocity:v,angle:a}=signal?impulse(signal,bounds):buttonImpulse(b.position,bounds,i,dice.length,base)
       b.wakeUp()
@@ -81,15 +85,18 @@ export function simulateThrow(box,bounds,push,render,dice=box.diceList,impact){
           box.world.step(1/120)
           remainder-=1/120
           elapsed+=1/120
-          for(let i=0;i<dice.length;i++)contain(dice[i].body,radii[i],bounds,box.camera.position.z,impact)
+          for(let i=0;i<dice.length;i++){
+            guides[i].advance(elapsed-lastPush,1/120)
+            contain(dice[i].body,radii[i],bounds,box.camera.position.z,impact)
+          }
         }
         for(const die of dice){
           die.position.copy(die.body.position)
           die.quaternion.copy(die.body.quaternion)
         }
-        render()
+        render(now)
         const settled=elapsed-lastPush>.85&&dice.every(d=>d.body.velocity.length()<45&&d.body.angularVelocity.length()<2.2)
-        if(settled||elapsed-lastPush>2.35||now-started>4500)resolve()
+        if(settled||elapsed-lastPush>2.35||(now-started>4500&&elapsed-lastPush>.55))resolve()
         else requestAnimationFrame(tick)
       }catch(e){reject(e)}
     }

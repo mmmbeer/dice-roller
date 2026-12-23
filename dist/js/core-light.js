@@ -1,4 +1,4 @@
-import {THREE as T} from '../vendor/dice-runtime.js'
+import {THREE as T} from '../vendor/three.js?v=16c0398441ea'
 
 // Sparse point stars with a small halo and diffraction spikes on the brightest.
 export const starsShader=`

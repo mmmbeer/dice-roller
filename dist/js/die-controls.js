@@ -1,5 +1,19 @@
-import {THREE} from '../vendor/dice-runtime.js'
-import {slots} from './roll.js?v=d5ab117b9f5c'
+import {THREE} from '../vendor/three.js?v=16c0398441ea'
+import {slots} from './roll.js?v=0911e04816d4'
+
+// Bevels and adjacent triangles share vertex positions. Project each once.
+const indices=new WeakMap()
+export function uniqueVertices(vertices){
+  if(indices.has(vertices))return indices.get(vertices)
+  const points=new Map()
+  for(let i=0;i<vertices.count;i++){
+    const key=vertices.getX(i)+','+vertices.getY(i)+','+vertices.getZ(i)
+    points.set(key,i)
+  }
+  const result=[...points.values()]
+  indices.set(vertices,result)
+  return result
+}
 
 // Build a screen-space hit region from each resting mesh. No raycasting or
 // pointer tracking is needed while the dice are moving.
@@ -7,7 +21,7 @@ function silhouette(die,camera,w,h){
   const point=new THREE.Vector3(),vertices=die.geometry.getAttribute('position')
   const dots=[]
   die.updateMatrixWorld()
-  for(let i=0;i<vertices.count;i++){
+  for(const i of uniqueVertices(vertices)){
     point.fromBufferAttribute(vertices,i).applyMatrix4(die.matrixWorld).project(camera)
     dots.push([(point.x+1)*w/2,(1-point.y)*h/2])
   }

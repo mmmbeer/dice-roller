@@ -8,8 +8,8 @@ import {fileURLToPath} from 'node:url'
 const root=fileURLToPath(new URL('../dist/',import.meta.url))
 const versions=new Map()
 const active=new Set()
-const entry=/(\b(?:href|src)=")(js\/app\.js|tray(?:\.[a-f0-9]{12})?\.css)(?:\?v=[\w.-]+)?(?=")/g
-const dependency=/(\bfrom\s*['"])(\.\/[\w.-]+\.js)(?:\?v=[\w.-]+)?(?=['"])/g
+const entry=/(\b(?:href|src)=")(js\/app\.js|vendor\/[\w.-]+\.js|tray(?:\.[a-f0-9]{12})?\.css)(?:\?v=[\w.-]+)?(?=")/g
+const dependency=/(\b(?:from\s*|import\s*\(\s*)['"])((?:\.\/|\.\.\/vendor\/)[\w.-]+\.js)(?:\?v=[\w.-]+)?(?=['"])/g
 
 function version(file){
   if(versions.has(file))return versions.get(file)
@@ -38,3 +38,4 @@ function version(file){
   return hash
 }
 version(resolve(root,'index.html'))
+version(resolve(root,'vendor/dice-runtime.js'))

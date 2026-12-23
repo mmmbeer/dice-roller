@@ -4,7 +4,7 @@ import {createRequire} from 'node:module'
 import {readFileSync} from 'node:fs'
 import {DiceBox,THREE} from '../dist/vendor/dice-runtime.js'
 import {diceTheme,materialById} from '../dist/js/dice-materials.js'
-import {faceUp} from '../dist/js/dice-3d.js'
+import {faceUp} from '../dist/js/dice-landing.js'
 import {resolveTray} from '../dist/js/trays.js'
 const {createCanvas,Image,loadImage}=createRequire(import.meta.url)('@napi-rs/canvas')
 const scale=3,w=1200,h=630

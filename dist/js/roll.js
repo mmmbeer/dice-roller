@@ -13,26 +13,35 @@ function sample(sides){
   }while(v>=limit)
   return v%sides+1
 }
+function visibleDice(dice,sides,values){
+  const capacity=Math.floor((32-dice.length)/(sides===100?2:1))
+  const shown=Math.min(capacity,values.length)
+  for(let i=0;i<shown;i++){
+    const value=values[i]??sides
+    if(sides===100){
+      dice.push({sides:100,value:Math.floor(value%100/10)*10||100},{sides:10,value:value%10||10})
+    }else dice.push({sides,value})
+  }
+  return shown
+}
+
 export function generate(counts,preview=false,draw=sample){
- const dice=[],groups=[]
- let total=0,size=0,shown=0
- for(const sides of types){
-   if(!counts[sides])continue
-   const values=[]
-   for(let i=0;i<counts[sides];i++){
-     const value=preview?sides:draw(sides)
-     values.push(preview?null:value)
-     if(!preview)total+=value
-     size++
-     if(dice.length+(sides===100?2:1)>32) continue
-     shown++
-     if(sides===100){
-       dice.push({sides:100,value:Math.floor(value%100/10)*10||100},{sides:10,value:value%10||10})
-     }else dice.push({sides,value})
-   }
-   groups.push({sides,values})
- }
- return {formula:notation(counts),total,dice,groups,shown,size}
+  const dice=[],groups=[]
+  let total=0,size=0,shown=0
+  for(const sides of types){
+    const n=counts[sides]
+    if(!n)continue
+    const values=new Array(n)
+    if(preview)values.fill(null)
+    else for(let i=0;i<n;i++){
+      values[i]=draw(sides)
+      total+=values[i]
+    }
+    size+=n
+    shown+=visibleDice(dice,sides,values)
+    groups.push({sides,values})
+  }
+  return {formula:notation(counts),total,dice,groups,shown,size,rolled:preview?0:size}
 }
 
 // Only explicit dice parameters replace the starting set. A repeated key is ambiguous.
@@ -84,5 +93,5 @@ export function reroll(result,mesh,draw=sample){
   })
   const change={mesh,offset,index,sides,previous:item.value,value,
     digit:sides===100?(tens?'tens':'units'):null}
-  return {...result,groups,dice,total:result.total-(item.value??0)+value,change}
+  return {...result,groups,dice,rolled:result.rolled+Number(item.value===null),total:result.total-(item.value??0)+value,change}
 }
