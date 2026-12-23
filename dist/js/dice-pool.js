@@ -1,6 +1,22 @@
 import {applyFinish} from './finishes.js?v=236a454794fc'
 import {diceTheme} from './dice-materials.js?v=b8f511e7e34e'
 
+// Dice Box emits a group per triangle. Combine only adjacent ranges that
+// already use the same material. Leave vertex order, UVs and face IDs intact.
+const grouped=new WeakSet()
+export function groupSurfaces(geometry){
+  if(grouped.has(geometry))return
+  const surfaces=[]
+  for(const range of geometry.groups){
+    const previous=surfaces.at(-1)
+    if(previous&&previous.materialIndex===range.materialIndex&&previous.start+previous.count===range.start){
+      previous.count+=range.count
+    }else surfaces.push({...range})
+  }
+  geometry.groups=surfaces
+  grouped.add(geometry)
+}
+
 // The list stays in result order. Reuse the matching shapes even when adding
 // a smaller die shifts all subsequent indices.
 export function syncDice(box,dice,theme){
@@ -22,6 +38,7 @@ export function syncDice(box,dice,theme){
     box.spawnDice({type,pos:{x:0,y:0,z:70},axis:{x:0,y:1,z:0,a:0},
       angle:{x:0,y:0,z:0},velocity:{x:0,y:0,z:0}})
     const die=box.diceList.at(-1)
+    groupSurfaces(die.geometry)
     die.position.copy(die.body.position)
     die.body.sleepTimeLimit=.35
     applyFinish(die,theme)
