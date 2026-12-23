@@ -4,13 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14101e">
-<title>Adventurer’s Dice | 3D Dice Roller</title>
-<meta name="description" content="Pick a dice theme, mix polyhedral dice from d4 to d100, and roll them together in a 3D tray.">
-<link rel="icon" href="die.svg">
+<title>Free 3D Dice Roller for D&amp;D and RPGs | Adventurer’s Dice</title>
+<meta name="description" content="Roll d4, d6, d8, d10, d12, d20 and d100 dice online for free. Mix dice, customize your 3D tray, shake to roll or flick one die to reroll it. No sign-in.">
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+<link rel="canonical" href="https://dice.dndadventurerslog.com/">
+<meta name="application-name" content="Adventurer’s Dice">
+<link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/die.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="/assets/icon-180.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="en_US">
+<meta property="og:site_name" content="Adventurer’s Dice">
+<meta property="og:title" content="Adventurer’s Dice | Free 3D Dice Roller for D&amp;D">
+<meta property="og:description" content="Build a dice pool from d4 to d100. Choose a tray, roll in 3D and watch each result join the total.">
+<meta property="og:url" content="https://dice.dndadventurerslog.com/">
+<meta property="og:image" content="https://dice.dndadventurerslog.com/assets/adventurers-dice-gems.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Adventurer’s Dice 3D dice roller. An amethyst d20 shows 20 beside an emerald d6 and a ruby d8 on a violet tray.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Adventurer’s Dice | Free 3D Dice Roller for D&amp;D">
+<meta name="twitter:description" content="Mix dice from d4 to d100, shake to roll on mobile or flick a single die to reroll. No sign-in required.">
+<meta name="twitter:image" content="https://dice.dndadventurerslog.com/assets/adventurers-dice-gems.jpg">
+<meta name="twitter:image:alt" content="Adventurer’s Dice 3D dice roller. An amethyst d20 shows 20 beside an emerald d6 and a ruby d8 on a violet tray.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://dice.dndadventurerslog.com/#website",
+      "url": "https://dice.dndadventurerslog.com/",
+      "name": "Adventurer’s Dice",
+      "inLanguage": "en",
+      "isPartOf": {"@type": "WebSite", "name": "Adventurer’s Log", "url": "https://dndadventurerslog.com/"}
+    },
+    {
+      "@type": "WebPage",
+      "@id": "https://dice.dndadventurerslog.com/#page",
+      "url": "https://dice.dndadventurerslog.com/",
+      "name": "Free 3D Dice Roller for D&D and RPGs | Adventurer’s Dice",
+      "isPartOf": {"@id": "https://dice.dndadventurerslog.com/#website"},
+      "primaryImageOfPage": {"@id": "https://dice.dndadventurerslog.com/#preview"},
+      "mainEntity": {"@id": "https://dice.dndadventurerslog.com/#app"},
+      "inLanguage": "en"
+    },
+    {
+      "@type": "WebApplication",
+      "@id": "https://dice.dndadventurerslog.com/#app",
+      "name": "Adventurer’s Dice",
+      "url": "https://dice.dndadventurerslog.com/",
+      "description": "Free online 3D dice roller for D&D and other tabletop RPGs. Roll d4, d6, d8, d10, d12, d20 and d100 dice together or reroll a single die.",
+      "applicationCategory": "GameApplication",
+      "operatingSystem": "Any",
+      "browserRequirements": "Requires JavaScript. WebGL is required for 3D dice.",
+      "featureList": ["Mixed dice pools", "Dice and tray themes", "Shake to roll", "Single-die rerolls", "Roll history"],
+      "isAccessibleForFree": true,
+      "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+      "image": {"@id": "https://dice.dndadventurerslog.com/#preview"},
+      "inLanguage": "en"
+    },
+    {
+      "@type": "ImageObject",
+      "@id": "https://dice.dndadventurerslog.com/#preview",
+      "url": "https://dice.dndadventurerslog.com/assets/adventurers-dice-gems.jpg",
+      "width": 1200,
+      "height": 630
+    }
+  ]
+}
+</script>
 <link rel="stylesheet" href="tray.css">
 <script type="module" src="js/app.js"></script>
 </head>
 <body>
+<noscript><p>Adventurer’s Dice is a free 3D dice roller for D&amp;D and tabletop RPGs. Enable JavaScript to roll dice or visit <a href="https://dndadventurerslog.com/">Adventurer’s Log</a> for more tools.</p></noscript>
 <main>
   <div id="rail">
     <section id="choices" aria-label="Dice counts"></section>
@@ -35,7 +105,13 @@
   <section id="tray" aria-label="Dice tray">
     <div id="felt"></div><div id="seal" aria-hidden="true"></div>
     <div id="frame" aria-hidden="true"></div>
-    <h1><img src="die.svg" alt="" width="29" height="29">Adventurer’s Dice</h1>
+    <footer class="signature">
+      <h1><img src="/die.svg" alt="" width="29" height="29">Adventurer’s Dice</h1>
+      <nav aria-label="Dice roller links">
+        <button id="how" aria-haspopup="dialog" aria-controls="guide">How to roll</button>
+        <a href="https://dndadventurerslog.com/">Adventurer’s Log <span aria-hidden="true">↗</span></a>
+      </nav>
+    </footer>
     <div id="diceCanvas"></div>
     <div id="empty" hidden>Choose dice above</div>
     <div id="fallback" hidden></div>
@@ -54,5 +130,22 @@
   </section>
 </main>
 <dialog id="history" aria-labelledby="histtitle"><h2 id="histtitle">Roll history</h2><button class="close" aria-label="Close">×</button><div id="entries"></div></dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <h2 id="guide-title">How to roll</h2>
+  <button class="close" aria-label="Close">×</button>
+  <p>Adventurer’s Dice is a free 3D dice roller for D&amp;D and other tabletop RPGs. You can roll without an account.</p>
+  <h3>Choose your dice</h3>
+  <p>Tap a d4, d6, d8, d10, d12, d20 or d100 to add it. Use the arrows or type a count. Select the dice and tray icons to change their themes.</p>
+  <h3>Roll or reroll</h3>
+  <p>Choose <strong>Roll dice</strong> or press the space bar. On supported phones, enable <strong>Shake</strong> and shake to roll. Tap or flick one die to reroll it while the others stay put. Select the total to open roll history.</p>
+  <h3>Try a preset</h3>
+  <p>Open a link to set the dice, then roll when ready. You can share the same link with your group.</p>
+  <ul>
+    <li><a href="/?d20=1">1d20</a> for a check</li>
+    <li><a href="/?d20=2">2d20</a> for advantage or disadvantage. Use the higher or lower die.</li>
+    <li><a href="/?d6=6">6d6</a> for a damage roll</li>
+    <li><a href="/?d100=1">1d100</a> for a percentile roll</li>
+  </ul>
+</dialog>
 </body>
 </html>

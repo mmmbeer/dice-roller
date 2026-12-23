@@ -1,13 +1,20 @@
 const SOLIDS = [
   solid("amber", "Amber", "#d99a35", "#fff7e6", "Warm golden resin"),
   solid("crimson", "Crimson", "#b83246", "#fff4f4", "Deep red lacquer"),
-  solid("sapphire", "Sapphire", "#2368b5", "#f4f9ff", "Clear royal blue"),
-  solid("emerald", "Emerald", "#25835b", "#f2fff8", "Rich green enamel"),
-  solid("amethyst", "Amethyst", "#7853a6", "#fff7ff", "Saturated violet"),
+  jewel("sapphire", "Sapphire", "#1053ed", "Deep blue crystal"),
+  jewel("emerald", "Emerald", "#06c383", "Translucent green crystal"),
+  jewel("ruby", "Ruby", "#e40e46", "Translucent red crystal"),
+  jewel("amethyst", "Amethyst", "#a358fa", "Translucent violet crystal"),
   solid("obsidian", "Obsidian", "#202733", "#ffffff", "Polished near-black"),
   solid("ivory", "Ivory", "#e4d8ba", "#261e15", "Aged pale ivory"),
   solid("rose", "Rose Quartz", "#c9788f", "#fff8fa", "Muted crystalline pink")
 ];
+
+const METALS = [
+  metal("gold", "Burnished Gold", "#ffc65c", "Warm brushed gold"),
+  metal("silver", "Brushed Silver", "#c2d2e0", "Cool satin silver"),
+  metal("bronze", "Bronze", "#e38c50", "Polished bronze")
+]
 
 const TEXTURES = [
   texture("dragon-scale", "Dragon Scale", "#356f58", "#eaffd9", "dragon", "dragon.webp", "none", "shimmer", "Layered emerald scales"),
@@ -22,7 +29,7 @@ const TEXTURES = [
   texture("runestone", "Runestone", "#5d5966", "#fff4cf", "speckles", "speckles.webp", "none", "glyphs", "Dark stone scored with gold runes")
 ];
 
-export const DICE_MATERIALS = Object.freeze([...SOLIDS, ...TEXTURES]);
+export const DICE_MATERIALS = Object.freeze([...SOLIDS, ...METALS, ...TEXTURES]);
 
 export function materialById(id) {
   return DICE_MATERIALS.find(material => material.id === id) || SOLIDS[0];
@@ -38,6 +45,14 @@ export function diceTheme(materialOrId) {
     texture: material.texture,
     material: material.surface
   };
+}
+
+function jewel(id, name, color, description) {
+  return Object.freeze({...solid(id,name,color,"#ffe6a9",description),kind:"gem",surface:"glass"})
+}
+
+function metal(id, name, color, description) {
+  return Object.freeze({...solid(id,name,color,"#211927",description),kind:"metal",surface:"metal"})
 }
 
 function solid(id, name, color, ink, description) {

@@ -1,3 +1,4 @@
+import {applyFinish} from './finishes.js'
 import {dieControls} from './die-controls.js'
 import {faceStamp} from './face-light.js'
 import {simulateThrow,separate,singleLanding} from './throw-physics.js'
@@ -5,9 +6,9 @@ import { DiceBox, THREE } from "../vendor/dice-runtime.js";
 import { diceTheme, materialById } from "./dice-materials.js";
 import { createDiceParticleSystem } from "./dice-particles.js";
 
-const reduced=matchMedia('(prefers-reduced-motion:reduce)')
+const reduced=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)')
 const zAxis=new THREE.Vector3(0,0,1)
-function faceUp(die,side,value,angle){
+export function faceUp(die,side,value,angle){
   const normals=die.geometry.getAttribute("normal")
   const target=side===4?zAxis.clone().negate():zAxis
   // The d4 is read at its apex. Percentile faces are numbered by tens.
@@ -57,7 +58,8 @@ export function createDiceTray(container,theme,select){
   const render=()=>box.renderer.render(box.scene,box.camera)
   let work=ready
   function layout(){
-    const w=container.clientWidth,h=container.clientHeight
+    // Hidden or collapsing trays can report zero dimensions during navigation.
+    const w=Math.max(1,container.clientWidth),h=Math.max(1,container.clientHeight)
     const n=active.length
     const cols=Math.min(n||1,Math.max(1,Math.round(Math.sqrt(n*w/h))))
     const rows=Math.ceil(n/cols)||1
@@ -111,6 +113,7 @@ export function createDiceTray(container,theme,select){
       await box.loadTheme({colorset:"custom",texture:appearance.texture,material:appearance.surface})
       for(const die of box.diceList){
         const newDie=box.DiceFactory.create(die.notation.type,box.colorData)
+        applyFinish(newDie,appearance)
         die.material=newDie.material
       }
       for(const m of oldMaterials){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}
@@ -141,6 +144,7 @@ export function createDiceTray(container,theme,select){
   function spawn(type,pos){
     box.spawnDice({type,pos,axis:{x:0,y:1,z:0,a:0},angle:{x:0,y:0,z:0},velocity:{x:0,y:0,z:0}})
     const die=box.diceList.at(-1)
+    applyFinish(die,appearance)
     die.body.sleepTimeLimit=.35
     return die
   }
@@ -268,7 +272,7 @@ export function createDiceTray(container,theme,select){
     }finally{stage.classList.remove('shaking');particles?.finish();rolling=false}
   }
   new ResizeObserver(()=>{
-    if(!box.initialized||rolling)return
+    if(!box.initialized||rolling||!container.clientWidth||!container.clientHeight)return
 
     arrange()
   }).observe(container)

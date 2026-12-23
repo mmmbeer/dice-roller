@@ -2,8 +2,10 @@ import {cues} from './cues.js'
 
 // The tray determines how hard a landing sounds. The dice supply the tally voice.
 const padded=new Set(['crimson','emerald','obsidian','rose','dragon-scale','ancient-bone'])
-const ringing=new Set(['frost-crystal','stormglass','moon-marble','verdigris'])
+const ringing=new Set(['frost-crystal','stormglass','moon-marble','verdigris','emerald','sapphire','ruby','amethyst','gold','silver','bronze'])
 const voices={
+  ruby:['note',.7,'bell'], gold:['coin',.75,'bell'],
+  silver:['coin',.93,'note'], bronze:['coin',.61,'knock'],
   amber:['knock',1,'coin'], crimson:['note',.65,'fire'],
   emerald:['note',.79,'coin'], sapphire:['note',.86,'ice'],
   amethyst:['note',.74,'bell'], obsidian:['note',.53,'spell'],

@@ -68,6 +68,7 @@ function history(){
   $('history').showModal()
 }
 $('past').onclick=history
+$('how').onclick=()=>$('guide').showModal()
 function refresh(){
   const formula=notation(counts)
   tray?.present(last,busy)
@@ -84,7 +85,7 @@ function refresh(){
     for(const b of el.querySelectorAll('button'))b.disabled=busy||(b.className==='minus'?!counts[side]:counts[side]===9999)
     const input=el.querySelector('input')
     input.disabled=busy
-    input.classList.toggle("wide",counts[side]>=1000)
+    input.classList.toggle("wide",counts[side]>=100)
     if(input!==document.activeElement)input.value=counts[side]
   }
 }
@@ -181,7 +182,7 @@ async function performRoll(result,push,keyboard=false){
 $('roll').onclick=()=>roll()
 setupShake({
   button:$('shake'),notice:$('motionNotice'),roll,
-  canRoll:()=>!busy&&!tray?.held()&&!!notation(counts)&&$('picker').hidden&&!$('history').open&&document.activeElement?.tagName!=='INPUT',
+  canRoll:()=>!busy&&!tray?.held()&&!!notation(counts)&&$('picker').hidden&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='INPUT',
   nudge:push=>tray?.nudge(push)
 })
 document.addEventListener('keydown',e=>{

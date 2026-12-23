@@ -4,7 +4,7 @@ import {count,generate,notation,types} from '../dist/js/roll.js'
 import {DICE_MATERIALS} from '../dist/js/dice-materials.js'
 import {existsSync} from 'node:fs'
 test('Every theme preview is present',()=>{
- assert.equal(DICE_MATERIALS.length,18)
+ assert.equal(DICE_MATERIALS.length,22)
  for(const m of DICE_MATERIALS)if(m.previewAsset)assert.ok(existsSync('dist/assets/dice/textures/'+m.previewAsset))
 })
 test('Counts and notation',()=>{
@@ -26,7 +26,7 @@ test('Percentile pairs and double zero',()=>{
 })
 import {trays,resolveTray} from '../dist/js/trays.js'
 test('Each dice finish matches a tray and can be overridden independently',()=>{
- assert.equal(new Set(trays.map(t=>t.id)).size,18)
+ assert.equal(new Set(trays.map(t=>t.id)).size,DICE_MATERIALS.length)
  for(const material of DICE_MATERIALS){
    assert.equal(resolveTray('match',material.id).id,material.id)
    for(const tray of trays)assert.equal(resolveTray(tray.id,material.id),tray)

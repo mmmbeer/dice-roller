@@ -12,7 +12,7 @@ function capture(dice,tray,n=6){
   const fx=score(dice,tray,n,(...event)=>heard.push(event),()=>ms)
   return {...fx,heard,advance:t=>ms+=t}
 }
-test('All 324 combinations use known clips and a rising six-die count',()=>{
+test('All dice and tray combinations use known clips and a rising six-die count',()=>{
   for(const d of DICE_MATERIALS)for(const t of trays){
     const fx=capture(d.id,t.id)
     fx.launch()

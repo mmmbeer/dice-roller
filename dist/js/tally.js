@@ -107,7 +107,7 @@ export async function tally(result,view,stage,status,onAdd){
   const entries=contributions(result)
   const baseline=change?result.total-change.value:0
   const profile=particleProfile(view.material.effect)
-  const colors={amethyst:'#daacff',crimson:'#ff8596',emerald:'#65ffc0',sapphire:'#80d6ff',obsidian:'#c4caff',rose:'#ffb6d3',verdigris:'#69ffed'}
+  const colors={ruby:'#ff5474',gold:'#ffe092',silver:'#e0f6ff',bronze:'#feb882',amethyst:'#daacff',crimson:'#ff8596',emerald:'#65ffc0',sapphire:'#80d6ff',obsidian:'#c4caff',rose:'#ffb6d3',verdigris:'#69ffed'}
   const accent=profile?.color[1]||colors[view.material.id]||getComputedStyle(stage).getPropertyValue('--trim')
   const shape=profile?.shape||({snow:'crystal',sun:'ember',knot:'glyph',moon:'star'})[stage.dataset.pattern]||'star'
   const canvas=document.createElement('canvas')

@@ -3,6 +3,7 @@ import {trays,resolveTray,paint} from './trays.js'
 import {icon} from './ornament.js'
 const $=id=>document.getElementById(id)
 function swatch(el,m){
+  el.dataset.finish=m.kind
   el.style.setProperty('--t',m.color)
   el.style.setProperty('--tex',m.previewAsset?'url(assets/dice/textures/'+m.previewAsset+')':'none')
 }
