@@ -1,18 +1,19 @@
-import {contributions,resultToken} from './results.js'
-import {tally} from './tally.js'
-import {setupShake} from './shake.js'
-import {types,notation,count,generate,urlCounts,reroll} from './roll.js'
-import {frame,icon} from './ornament.js'
-import {appearance} from './appearance.js'
-import {materialById} from './dice-materials.js'
-import {createDiceTray} from './dice-3d.js'
-import {createSound} from './sound.js'
+import {contributions,resultToken} from './results.js?v=c4b29986a875'
+import {tally} from './tally.js?v=68c7fadd73a9'
+import {setupShake} from './shake.js?v=a3dbc7d9bc3e'
+import {types,notation,count,generate,urlCounts,reroll} from './roll.js?v=d5ab117b9f5c'
+import {frame,icon} from './ornament.js?v=aa8408b60a2d'
+import {appearance} from './appearance.js?v=b05b730130a2'
+import {openingMaterial} from './dice-materials.js?v=b8f511e7e34e'
+import {createDiceTray} from './dice-3d.js?v=5fb8259b95b6'
+import {createSound} from './sound.js?v=df51f73dae01'
 
 const audio=createSound()
 const $=id=>document.getElementById(id)
 const get=key=>{try{return localStorage.getItem(key)}catch{}}
 const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{}}
-let material=materialById(get('theme')||'amethyst')
+let material=openingMaterial(get('theme'))
+save('theme',material.id)
 let sound=get('sound')!=='off',busy=false,last=null,tray
 const preset=urlCounts(location.search)
 const counts=preset.counts||{4:0,6:0,8:1,10:0,12:1,20:1,100:0}
@@ -27,7 +28,11 @@ function fallback(e){
   $('fallback').textContent='3D unavailable. You can still roll dice.'
 }
 try{tray=createDiceTray($('diceCanvas'),material.id,rollOne)}catch(e){fallback(e)}
-appearance(material,get('tray'),m=>{material=m;tray?.setAppearance(m.id).catch(fallback)},save)
+appearance(material,m=>{
+  material=m
+  save('theme',m.id)
+  tray?.setAppearance(m.id).catch(fallback)
+})
 for(const d of document.querySelectorAll('dialog')){
   d.querySelector('.close').onclick=()=>d.close()
   d.onclick=e=>{if(e.target===d)d.close()}
@@ -76,8 +81,7 @@ function refresh(){
   $('clear').disabled=!formula||busy
   $('roll').disabled=!formula||busy
   $('theme').disabled=busy
-  $('surface').disabled=busy
-  $('roll').querySelector('span').textContent=busy?'Rolling…':'Roll dice'
+  $('roll').setAttribute('aria-busy',busy)
   $('empty').hidden=!!formula||!tray
   for(const side of types){
     const el=$('d'+side)

@@ -85,7 +85,7 @@ export function setupShake({button,notice,canRoll,roll,nudge}){
     watchdog=setTimeout(()=>{
       if(receiving||document.hidden)return
       stop()
-      message('No motion data. Check motion access or use Roll dice.')
+      message('No motion data. Check motion access or use Roll.')
     },4500)
   }
   function onMotion(event){
@@ -110,7 +110,7 @@ export function setupShake({button,notice,canRoll,roll,nudge}){
     button.disabled=true
     try{
       if(typeof Motion.requestPermission==='function'&&await Motion.requestPermission()!=='granted'){
-        message('Motion access denied. You can still tap Roll dice.')
+        message('Motion access denied. You can still tap Roll.')
         return
       }
       enabled=true
@@ -120,7 +120,7 @@ export function setupShake({button,notice,canRoll,roll,nudge}){
       listen()
     }catch{
       stop()
-      message('Motion access unavailable. You can still tap Roll dice.')
+      message('Motion access unavailable. You can still tap Roll.')
     }finally{button.disabled=false}
   }
   document.addEventListener('visibilitychange',()=>{

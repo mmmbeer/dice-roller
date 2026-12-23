@@ -76,8 +76,8 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="tray.css">
-<script type="module" src="js/app.js"></script>
+<link rel="stylesheet" href="tray.cf63d173b147.css">
+<script type="module" src="js/app.js?v=b3292491706b"></script>
 </head>
 <body>
 <noscript><p>Adventurer’s Dice is a free 3D dice roller for D&amp;D and tabletop RPGs. Enable JavaScript to roll dice or visit <a href="https://dndadventurerslog.com/">Adventurer’s Log</a> for more tools.</p></noscript>
@@ -85,21 +85,12 @@
   <div id="rail">
     <section id="choices" aria-label="Dice counts"></section>
     <div id="tools">
-      <button id="theme" class="icon" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker" aria-label="Dice theme"></button>
-      <button id="surface" class="icon" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker" aria-label="Tray theme">
-        <svg viewBox="0 0 28 26" aria-hidden="true"><path d="M6 2h16l5 5v12l-5 5H6l-5-5V7z"/><path d="M8 6h12l3 3v8l-3 3H8l-3-3V9z"/></svg>
-      </button>
       <button id="audio" class="icon" aria-label="Sound" aria-pressed="true" title="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path class="off" d="m16 10 5 5m0-5-5 5"/></svg></button>
-  <button id="past" class="icon" aria-label="Roll history" title="Roll history" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6m9-8v5l3 2"/></svg></button>
-    </div>
-    <div id="picker" role="dialog" aria-label="Appearance" hidden>
-      <div role="tablist" aria-label="Theme options">
-        <button id="diceTab" role="tab" aria-controls="themes">Dice</button>
-        <button id="trayTab" role="tab" aria-controls="surfaces">Tray</button>
-      </div>
-      <button class="close" aria-label="Close">×</button>
-      <div id="themes" role="tabpanel" aria-labelledby="diceTab"></div>
-      <div id="surfaces" role="tabpanel" aria-labelledby="trayTab" hidden></div>
+      <button id="past" class="icon" aria-label="Roll history" title="Roll history" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M3 4v5h5M3 9a9 9 0 1 1 0 6m9-8v5l3 2"/></svg></button>
+      <button id="shake" hidden aria-label="Shake to roll" title="Enable shake to roll" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2M4 7Q2 12 4 17M20 7q2 5 0 10M1.5 9q-1 3 0 6M22.5 9q1 3 0 6"/></svg>
+        <span>Shake</span>
+      </button>
     </div>
   </div>
   <section id="tray" aria-label="Dice tray">
@@ -117,14 +108,61 @@
     <div id="fallback" hidden></div>
     <div id="status" role="status" aria-live="polite"></div>
     <div id="actions">
-      <div id="summary"><span id="formula"></span><button id="clear" title="Clear all dice" aria-label="Clear all dice"><svg viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>Clear</button></div>
+      <div id="formula"></div>
       <div id="rollButtons">
-      <button id="roll"><svg viewBox="0 0 32 30"><g transform="rotate(-17 11 18)"><rect x="3" y="10" width="16" height="16" rx="3"/><path class="pips" d="M7 14h.1M15 14h.1M11 18h.1M7 22h.1M15 22h.1"/></g><path d="m11 7 .7-2.5q.8-3 4-2l12 3.7q2.5.7 1.8 3.7L26 21q-.5 2-3 2"/><path class="pips" d="M16 6.5h.1M24 9h.1M23 16h.1"/></svg><span>Roll dice</span></button>
-      <button id="shake" hidden aria-label="Shake to roll" title="Enable shake to roll" aria-pressed="false">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2M4 7Q2 12 4 17M20 7q2 5 0 10M1.5 9q-1 3 0 6M22.5 9q1 3 0 6"/></svg>
-        <span>Shake</span>
-      </button>
+        <button id="theme" class="tray-action" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="m3 21 8-7h18l8 7v7l-8 6H11l-8-6Z" fill="var(--edge)"/>
+            <path d="m3 21 8 7h18l8-7M11 28v6m18-6v6"/>
+            <path d="m20 3 10 6v11l-10 6-10-6V9Z" fill="var(--t)"/>
+            <path d="m10 9 10-2 10 2-5 9H15L10 9m0 11 10-13 10 13m-15-2 5 8 5-8"/>
+          </svg>
+          Themes
+        </button>
+        <button id="roll" aria-label="Roll dice">
+          <svg viewBox="0 0 120 128" aria-hidden="true">
+            <defs>
+              <linearGradient id="rimGold" x2=".45" y2="1">
+                <stop stop-color="#fff8de"/><stop offset=".25" stop-color="var(--trim)"/>
+                <stop offset=".49" stop-color="#fff4cb"/><stop offset=".8" stop-color="var(--trim)"/><stop offset="1" stop-color="#b68a59"/>
+              </linearGradient>
+              <linearGradient id="dieFace" x2=".3" y2="1">
+                <stop stop-color="var(--roll-top)"/><stop offset="1" stop-color="var(--roll-base)"/>
+              </linearGradient>
+            </defs>
+            <g stroke="url(#rimGold)">
+              <path d="M60 3 114 33V95L60 125 6 95V33Z" fill="url(#dieFace)" stroke-width="3"/>
+              <path d="M6 33 60 18 60 3Z" fill="#fff7d84d"/>
+              <path d="M60 18 114 33 60 3Z" fill="#fff9de21"/>
+              <path d="M6 33 60 18 22 88Z" fill="#fff0cc26"/>
+              <path d="M114 33 60 18 98 88Z" fill="#0d071a4d"/>
+              <path d="M6 33 22 88 6 95Z" fill="#fff5df47"/>
+              <path d="M114 33 98 88 114 95Z" fill="#160f2d80"/>
+              <path d="M6 95 22 88 60 125 98 88 114 95" fill="#10072066"/>
+              <path d="M22 88 60 125 98 88Z" fill="#e4c7ff17"/>
+              <path d="M22 88 60 18 98 88Z" fill="url(#dieFace)"/>
+            </g>
+            <path d="M60 30 62 37 68 39 62 41 60 48 58 41 52 39 58 37Z M55 99 60 94 65 99 60 106Z" fill="var(--trim)"/>
+          </svg>
+          <span>Roll</span>
+        </button>
+        <button id="clear" class="tray-action" title="Clear all dice" aria-label="Clear all dice">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M14 7h16l6 6v14l-6 6H14L3 20Z" fill="var(--edge)" fill-opacity=".68"/>
+            <path d="m17 15 10 10M27 15 17 25" stroke-width="2.6"/>
+          </svg>
+          Clear
+        </button>
       </div>
+    </div>
+    <div id="picker" role="dialog" aria-label="Appearance" hidden>
+      <div role="tablist" aria-label="Theme options">
+        <button id="diceTab" role="tab" aria-controls="themes">Dice</button>
+        <button id="trayTab" role="tab" aria-controls="surfaces">Tray</button>
+      </div>
+      <button class="close" aria-label="Close">×</button>
+      <div id="themes" role="tabpanel" aria-labelledby="diceTab"></div>
+      <div id="surfaces" role="tabpanel" aria-labelledby="trayTab" hidden></div>
     </div>
     <div id="motionNotice" role="status"></div>
   </section>
@@ -135,9 +173,9 @@
   <button class="close" aria-label="Close">×</button>
   <p>Adventurer’s Dice is a free 3D dice roller for D&amp;D and other tabletop RPGs. You can roll without an account.</p>
   <h3>Choose your dice</h3>
-  <p>Tap a d4, d6, d8, d10, d12, d20 or d100 to add it. Use the arrows or type a count. Select the dice and tray icons to change their themes.</p>
+  <p>Tap a d4, d6, d8, d10, d12, d20 or d100 to add it. Use the arrows or type a count. Each visit starts with a random dice theme and matching tray. Select <strong>Themes</strong> to the left of Roll to change either one.</p>
   <h3>Roll or reroll</h3>
-  <p>Choose <strong>Roll dice</strong> or press the space bar. On supported phones, enable <strong>Shake</strong> and shake to roll. Tap or flick one die to reroll it while the others stay put. Select the total to open roll history.</p>
+  <p>Choose <strong>Roll</strong> or press the space bar. On supported phones, enable <strong>Shake</strong> and shake to roll. Tap or flick one die to reroll it while the others stay put. Select the total to open roll history.</p>
   <h3>Try a preset</h3>
   <p>Open a link to set the dice, then roll when ready. You can share the same link with your group.</p>
   <ul>

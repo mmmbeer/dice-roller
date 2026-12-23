@@ -11,17 +11,20 @@ const SOLIDS = [
 ];
 
 const METALS = [
-  metal("gold", "Burnished Gold", "#ffc65c", "Warm brushed gold"),
+  metal("gold", "Gold", "#ffc34a", "Polished yellow gold", "polished"),
+  metal("copper", "Copper", "#f58c67", "Polished red copper", "polished"),
+  metal("platinum", "Platinum", "#e4ebf6", "Mirror-bright white metal", "polished"),
+  metal("rusty-iron", "Rusty Iron", "#995132", "Oxidized iron with worn steel edges", "rust", "#ffeac7"),
   metal("silver", "Brushed Silver", "#c2d2e0", "Cool satin silver"),
   metal("bronze", "Bronze", "#e38c50", "Polished bronze")
 ]
 
 const TEXTURES = [
   texture("dragon-scale", "Dragon Scale", "#356f58", "#eaffd9", "dragon", "dragon.webp", "none", "shimmer", "Layered emerald scales"),
-  texture("starfield", "Starfield", "#18255a", "#ffffff", "astral", "astral.webp", "none", "comet", "A night sky with bright stars"),
-  texture("molten-core", "Molten Core", "#6e2117", "#fff0bf", "fire", "fire.webp", "metal", "embers", "Black stone split by lava"),
+  texture("starfield", "Starfield", "#18255a", "#ffffff", "none", "astral.webp", "glass", "comet", "Layered stars in a luminous violet nebula", "#815add"),
+  texture("molten-core", "Molten Core", "#6e2117", "#fff0bf", "none", "fire.webp", "metal", "embers", "Black stone split by glowing lava", "#ff4a0b"),
   texture("frost-crystal", "Frost Crystal", "#8ec9d8", "#102a36", "ice", "ice.webp", "glass", "snow", "Clouded ice and frozen veins"),
-  texture("stormglass", "Stormglass", "#334a72", "#f4fbff", "cloudy_2", "cloudy.alt.webp", "glass", "lightning", "Blue glass holding a storm"),
+  texture("stormglass", "Stormglass", "#334a72", "#f4fbff", "none", "cloudy.alt.webp", "glass", "lightning", "Blue glass lit by lightning", "#419bff"),
   texture("ancient-bone", "Ancient Bone", "#c5ad7c", "#2d2418", "paper", "paper.webp", "wood", null, "Weathered bone and dark pores"),
   texture("burled-wood", "Burled Wood", "#7c4d2b", "#fff0cf", "wood", "wood.webp", "wood", null, "Warm wood grain and knots"),
   texture("moon-marble", "Moon Marble", "#a9adb4", "#171b22", "marble", "marble.webp", "glass", null, "Pale stone with charcoal veins"),
@@ -29,7 +32,29 @@ const TEXTURES = [
   texture("runestone", "Runestone", "#5d5966", "#fff4cf", "speckles", "speckles.webp", "none", "glyphs", "Dark stone scored with gold runes")
 ];
 
-export const DICE_MATERIALS = Object.freeze([...SOLIDS, ...METALS, ...TEXTURES]);
+// These finishes generate the pattern in the shader. Keep the factory
+// textures plain so the engraving mask contains only the numbers.
+const SPECIAL = [
+  special("electronics", "Electronics", "#097087", "Circuit traces and electric blue contacts", "metal", "lightning", "#19ceff"),
+  special("necromancy", "Necromancy", "#37204e", "Spectral green wisps in dark violet glass", "glass", "spirits", "#39efaf"),
+  special("black-hole", "Black Hole", "#141325", "Dark center with a curved disk of starlight", "glass", "comet", "#a856fb"),
+  special("sunburst", "Sunburst", "#ff9622", "Radiant gold with fine solar rays", "glass", "solar", "#ffa324"),
+  special("liquid-magic", "Liquid Magic", "#ac38cd", "Turquoise and magenta currents in glass", "glass", "potion", "#c349ff"),
+  special("leather", "Leather", "#964823", "Chestnut hide with waxed thread", "wood", null, null),
+  special("radioactive", "Radioactive", "#9ace17", "Luminous lime with black hazard markings", "metal", "isotope", "#b6ff16")
+]
+
+function special(id,name,color,description,surface,effect,light) {
+  return Object.freeze({...solid(id,name,color,"#fff8dd",description),kind:"special",surface,effect,light})
+}
+
+export const DICE_MATERIALS = Object.freeze([...SOLIDS, ...METALS, ...TEXTURES, ...SPECIAL]);
+
+// Only the appearance changes on load. Roll outcomes use their own source.
+export function openingMaterial(previousId, random = Math.random) {
+  const choices = DICE_MATERIALS.filter(item => item.id !== previousId);
+  return choices[Math.floor(random() * choices.length)];
+}
 
 export function materialById(id) {
   return DICE_MATERIALS.find(material => material.id === id) || SOLIDS[0];
@@ -51,16 +76,16 @@ function jewel(id, name, color, description) {
   return Object.freeze({...solid(id,name,color,"#ffe6a9",description),kind:"gem",surface:"glass"})
 }
 
-function metal(id, name, color, description) {
-  return Object.freeze({...solid(id,name,color,"#211927",description),kind:"metal",surface:"metal"})
+function metal(id, name, color, description, finish="satin", ink="#211927") {
+  return Object.freeze({...solid(id,name,color,ink,description),kind:"metal",surface:"metal",finish})
 }
 
 function solid(id, name, color, ink, description) {
   return Object.freeze({ id, name, color, ink, description, kind: "solid", texture: "none", previewAsset: null, surface: "plastic", effect: null });
 }
 
-function texture(id, name, color, ink, textureName, previewAsset, surface, effect, description) {
-  return Object.freeze({ id, name, color, ink, description, kind: "texture", texture: textureName, previewAsset, surface, effect });
+function texture(id, name, color, ink, textureName, previewAsset, surface, effect, description, light=null) {
+  return Object.freeze({ id, name, color, ink, description, kind: "texture", texture: textureName, previewAsset, surface, effect, light });
 }
 
 function contrastOutline(ink) {

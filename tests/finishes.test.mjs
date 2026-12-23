@@ -52,3 +52,86 @@ test('Metals stay opaque and regular dice retain the factory material',async()=>
     }
   }
 })
+
+test('Polished metals follow the edges of every die and preserve the numbered masks',async()=>{
+  for(const id of ['gold','copper','platinum','rusty-iron']){
+    const theme=materialById(id)
+    assert.equal(theme.id,id)
+    assert.equal(diceTheme(theme).material,'metal')
+    const create=await factory(id)
+    for(const side of types){
+      const mesh=create(side)
+      const original=mesh.material
+      applyFinish(mesh,theme)
+      for(const {materialIndex:i} of mesh.geometry.groups){
+        const mat=mesh.material[i]
+        assert.equal(mat.transparent,false)
+        assert.equal(mat.defines.POLISHED,1)
+        assert.equal(!!mat.defines.RUST,id==='rusty-iron')
+        assert.equal(mat.defines.FACE_COUNT,side===100?10:side)
+        assert.equal(mat.uniforms.planes.value.length,mat.defines.FACE_COUNT)
+        assert.equal(mat.uniforms.bevel.value,i?0:1)
+        assert.equal(mat.uniforms.labelMap.value,original[i].bumpMap||original[i].map)
+        assert.equal(mat.uniforms.faceMap.value,original[i].map)
+      }
+    }
+  }
+})
+
+test('Lit cores keep clean labels, cast one pool per die and release it on theme change',async()=>{
+  const plain=await factory('amber')
+  for(const id of ['molten-core','stormglass','starfield']){
+    const theme=materialById(id),create=await factory(id)
+    // Baked surface textures would contaminate the factory digit mask.
+    assert.equal(diceTheme(theme).texture,'none')
+    for(const side of types){
+      const mesh=create(side)
+      const original=mesh.material
+      applyFinish(mesh,theme)
+      const pool=mesh.getObjectByName('core-light')
+      assert.equal(pool.parent,mesh)
+      assert.equal(pool.material.depthWrite,false)
+      assert.ok(pool.scale.x>mesh.geometry.boundingSphere.radius)
+      for(const {materialIndex:i} of mesh.geometry.groups){
+        const mat=mesh.material[i]
+        assert.equal(mat.defines.CORE,1)
+        assert.equal(mat.defines.FACE_COUNT,side===100?10:side)
+        assert.equal(mat.transparent,id!=='molten-core')
+        assert.equal(!!mat.defines.STARFIELD,id==='starfield')
+        assert.equal(!!mat.defines.STORM,id==='stormglass')
+        assert.equal(mat.uniforms.bevel.value,i?0:1)
+        if(i)assert.equal(mat.uniforms.labelMap.value.image,original[i].bumpMap.image)
+      }
+      mesh.material=create(side).material
+      applyFinish(mesh,theme)
+      assert.equal(mesh.children.filter(child=>child.name==='core-light').length,1)
+      assert.equal(mesh.getObjectByName('core-light').material,pool.material)
+      mesh.material=plain(side).material
+      applyFinish(mesh,materialById('amber'))
+      assert.equal(mesh.getObjectByName('core-light'),undefined)
+    }
+  }
+})
+
+test('Seven special finishes keep their engravings and light settings on every shape',async()=>{
+  for(const id of ['electronics','necromancy','black-hole','sunburst','liquid-magic','leather','radioactive']){
+    const m=materialById(id)
+    assert.equal(m.id,id)
+    assert.equal(m.kind,'special')
+    const create=await factory(id)
+    for(const side of types){
+      const mesh=create(side),original=mesh.material
+      applyFinish(mesh,m)
+      assert.equal(!!mesh.getObjectByName('core-light'),id!=='leather')
+      for(const {materialIndex:i} of mesh.geometry.groups){
+        const mat=mesh.material[i]
+        assert.equal(mat.defines.SPECIAL,1)
+        assert.equal(mat.defines[id.toUpperCase().replaceAll('-','_')],1)
+        assert.equal(mat.defines.FACE_COUNT,side===100?10:side)
+        assert.equal(mat.transparent,['necromancy','liquid-magic'].includes(id))
+        assert.equal(mat.uniforms.bevel.value,i?0:1)
+        if(i)assert.equal(mat.uniforms.labelMap.value.image,original[i].bumpMap.image)
+      }
+    }
+  }
+})

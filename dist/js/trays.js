@@ -7,6 +7,9 @@ const surfaces = [
   ['amethyst','Arcane Violet','#513367','#1d122c','#e8c599','seal'],
   ['ruby','Wine Velvet','#7c1637','#2a091f','#ffd999','seal'],
   ['gold','Imperial Gold','#694422','#24130e','#ffdc8a','sun','metal'],
+  ['copper','Copper Rose','#773e34','#261117','#ffb491','rose','metal'],
+  ['platinum','Platinum Night','#393f5b','#101522','#e7eeff','moon','metal'],
+  ['rusty-iron','Iron Forge','#493b37','#151417','#ffc696','knot','metal'],
   ['silver','Silver Mist','#435871','#161a2c','#dff3ff','compass','metal'],
   ['bronze','Antique Bronze','#70462e','#24121a','#ffc894','knot','metal'],
   ['obsidian','Black Felt','#292831','#0c0b0e','#bdb8ca','plain'],
@@ -21,7 +24,14 @@ const surfaces = [
   ['burled-wood','Walnut','#754424','#26140a','#e5b985','plain','wood'],
   ['moon-marble','Moonstone','#575967','#1f2028','#e1e5ff','moon','marble'],
   ['verdigris','Aged Copper','#336968','#112526','#ebb992','sun','metal'],
-  ['runestone','Runic Slate','#504c5c','#161420','#efdcb6','seal','speckles']
+  ['runestone','Runic Slate','#504c5c','#161420','#efdcb6','seal','speckles'],
+  ['electronics','Electronics','#0b4151','#04121e','#6ceaf9','circuit'],
+  ['necromancy','Necromancy','#3e2656','#0e0a1c','#8df5c7','skull','cloudy.alt'],
+  ['black-hole','Black Hole','#1e1538','#050512','#efb9ff','orbit','astral'],
+  ['sunburst','Sunburst','#913a15','#2b0c17','#ffe295','corona','fire'],
+  ['liquid-magic','Liquid Magic','#48246e','#10143b','#8df3f5','potion','cloudy.alt'],
+  ['leather','Leather','#854627','#2a120e','#edbd82','hide','paper'],
+  ['radioactive','Radioactive','#36421b','#11150b','#d0ff60','hazard','metal']
 ]
 export const trays=surfaces.map(([id,name,center,edge,trim,pattern,texture])=>
   ({id,name,center,edge,trim,pattern,texture}))
@@ -31,6 +41,7 @@ export function resolveTray(preference,dice){
 export function paint(el,t){
   for(const key of ['center','edge','trim'])el.style.setProperty('--'+key,t[key])
   el.style.setProperty('--texture',t.texture?'url(assets/dice/textures/'+t.texture+'.webp)':'none')
+  el.style.setProperty('--texture-size',(t.id==='leather'||['metal','fire','cloudy.alt','astral'].includes(t.texture))?'cover':'')
   el.style.setProperty('--inlay',t.pattern==='plain'?'none':'url('+t.pattern+'.svg)')
   el.dataset.pattern=t.pattern
   el.dataset.tray=t.id

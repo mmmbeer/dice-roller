@@ -1,10 +1,10 @@
-import {applyFinish} from './finishes.js'
-import {dieControls} from './die-controls.js'
-import {faceStamp} from './face-light.js'
-import {simulateThrow,separate,singleLanding} from './throw-physics.js'
+import {applyFinish} from './finishes.js?v=6039b1c74b1d'
+import {dieControls} from './die-controls.js?v=906b99ae2eca'
+import {faceStamp} from './face-light.js?v=3c785e2a521e'
+import {simulateThrow,separate,singleLanding} from './throw-physics.js?v=f8c61cc746ca'
 import { DiceBox, THREE } from "../vendor/dice-runtime.js";
-import { diceTheme, materialById } from "./dice-materials.js";
-import { createDiceParticleSystem } from "./dice-particles.js";
+import { diceTheme, materialById } from "./dice-materials.js?v=b8f511e7e34e";
+import { createDiceParticleSystem } from "./dice-particles.js?v=36695c1c33c2";
 
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)')
 const zAxis=new THREE.Vector3(0,0,1)
@@ -113,8 +113,8 @@ export function createDiceTray(container,theme,select){
       await box.loadTheme({colorset:"custom",texture:appearance.texture,material:appearance.surface})
       for(const die of box.diceList){
         const newDie=box.DiceFactory.create(die.notation.type,box.colorData)
-        applyFinish(newDie,appearance)
         die.material=newDie.material
+        applyFinish(die,appearance)
       }
       for(const m of oldMaterials){m.map?.dispose();m.bumpMap?.dispose();m.dispose()}
       render()

@@ -1,10 +1,15 @@
-import {cues} from './cues.js'
+import {cues} from './cues.js?v=c7fab55456f1'
 
 // The tray determines how hard a landing sounds. The dice supply the tally voice.
-const padded=new Set(['crimson','emerald','obsidian','rose','dragon-scale','ancient-bone'])
-const ringing=new Set(['frost-crystal','stormglass','moon-marble','verdigris','emerald','sapphire','ruby','amethyst','gold','silver','bronze'])
+const padded=new Set(['leather','crimson','emerald','obsidian','rose','dragon-scale','ancient-bone'])
+const ringing=new Set(['electronics','liquid-magic','sunburst','radioactive','frost-crystal','stormglass','moon-marble','verdigris','emerald','sapphire','ruby','amethyst','gold','copper','platinum','rusty-iron','silver','bronze'])
 const voices={
+  electronics:['coin',1.08,'ice'], necromancy:['note',.44,'spell'],
+  'black-hole':['note',.38,'bell'], sunburst:['coin',.87,'fire'],
+  'liquid-magic':['glass',.89,'spell'], leather:['knock',.79,'tap'],
+  radioactive:['click',1.18,'ice'],
   ruby:['note',.7,'bell'], gold:['coin',.75,'bell'],
+  copper:['coin',.68,'coin'], platinum:['coin',.99,'bell'], 'rusty-iron':['coin',.52,'knock'],
   silver:['coin',.93,'note'], bronze:['coin',.61,'knock'],
   amber:['knock',1,'coin'], crimson:['note',.65,'fire'],
   emerald:['note',.79,'coin'], sapphire:['note',.86,'ice'],
