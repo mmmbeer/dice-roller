@@ -14,7 +14,7 @@ export function appearance(initial,changeDice){
   const refresh=()=>{
     const current=resolveTray(choice,dice.id)
     paint($('tray'),current)
-    paint($('matchPreview'),resolveTray('match',dice.id))
+    if(built)paint($('matchPreview'),resolveTray('match',dice.id))
     button.style.setProperty('--t',dice.color)
     const title='Themes · '+dice.name+' dice, '+current.name+' tray'
     button.title=title
@@ -44,9 +44,14 @@ export function appearance(initial,changeDice){
     }
     panel.append(btn)
   }
-  DICE_MATERIALS.forEach(m=>option(panels[0],m))
-  option(panels[1],{id:'match',name:'Match dice'})
-  trays.forEach(t=>option(panels[1],t))
+  let built=false
+  function buildOptions(){
+    DICE_MATERIALS.forEach(m=>option(panels[0],m))
+    option(panels[1],{id:'match',name:'Match dice'})
+    trays.forEach(t=>option(panels[1],t))
+    built=true
+    refresh()
+  }
   refresh()
   function switchTo(index){
     for(let i=0;i<2;i++){
@@ -65,6 +70,7 @@ export function appearance(initial,changeDice){
   }
   button.onclick=()=>{
     if(!picker.hidden)return close()
+    if(!built)buildOptions()
     picker.hidden=false
     button.setAttribute('aria-expanded','true')
     switchTo(0)

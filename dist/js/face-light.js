@@ -1,4 +1,4 @@
-import {THREE} from '../vendor/dice-runtime.js'
+import {THREE} from '../vendor/three.js?v=16c0398441ea'
 
 // Reproject the engraved digits from the original face UVs. This also follows
 // faces swapped by the dice engine, and the three markings around a d4 apex.
@@ -47,17 +47,32 @@ export function faceStamp(die,side,value,camera,rect,stage){
       ctx.restore()
     }
   }
-  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height)
-  const data=pixels.data
-  for(let i=0;i<data.length;i+=4){
-    const x=(i/4)%canvas.width/scale-half,y=Math.floor(i/4/canvas.width)/scale-half
-    const apex=side===4&&x*x+y*y>half*half*.16
-    data[i+3]=apex?0:Math.max(0,255-data[i]*1.5)
-    data[i]=data[i+1]=data[i+2]=255
-  }
-  ctx.putImageData(pixels,0,0)
+  digitMask(ctx,side,scale,half)
   const x=rect.left-stage.left+(1+center.x)*rect.width/2
   const y=rect.top-stage.top+(1-center.y)*rect.height/2
   return {canvas,size,left:x-half,top:y-half,
     x:side===4?x:x+(left+right)/2-half,y:side===4?y:y+(top+bottom)/2-half}
+}
+
+// Convert the embossed label to white with variable opacity. Only the d4
+// needs a circular cutout to isolate the three numbers at its apex.
+function digitMask(ctx,side,scale,half){
+  const {width,height}=ctx.canvas
+  const pixels=ctx.getImageData(0,0,width,height)
+  const data=pixels.data
+  for(let i=0;i<data.length;i+=4){
+    data[i+3]=Math.max(0,255-data[i]*1.5)
+    data[i]=data[i+1]=data[i+2]=255
+  }
+  if(side===4){
+    const radiusSquared=half*half*.16
+    for(let row=0;row<height;row++){
+      const y=row/scale-half
+      for(let col=0;col<width;col++){
+        const x=col/scale-half
+        if(x*x+y*y>radiusSquared)data[(row*width+col)*4+3]=0
+      }
+    }
+  }
+  ctx.putImageData(pixels,0,0)
 }

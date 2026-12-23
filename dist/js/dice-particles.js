@@ -1,8 +1,9 @@
 import {
   Alpha, Color, Emitter, Force, GPURenderer, Life, Mass, Position,
   RadialVelocity, Radius, RandomDrift, Rate, Rotate, Scale, Span,
-  SphereZone, System, Texture, THREE, Vector3D
-} from "../vendor/dice-runtime.js";
+  SphereZone, System, Texture, Vector3D
+} from "../vendor/nebula.js?v=eaec0a7a4e59";
+import {THREE} from "../vendor/three.js?v=16c0398441ea";
 import { particleProfile } from "./dice-particle-profiles.js?v=92bf0e709517";
 
 export function createDiceParticleSystem(box) {
@@ -14,6 +15,7 @@ export function createDiceParticleSystem(box) {
 class DiceParticleSystem {
   constructor(box) {
     this.box = box;
+    this.desktop = box.renderer.capabilities.isWebGL2 || box.renderer.extensions.has("OES_texture_float");
     this.system = null;
     this.emitters = [];
     this.frame = null;
@@ -37,6 +39,9 @@ class DiceParticleSystem {
     const density = diceCount > 10 ? .42 : diceCount > 6 ? .58 : diceCount > 3 ? .76 : 1;
     const renderer = new GPURenderer(this.box.scene, THREE, {
       camera: this.box.camera,
+      // Reuse the tray's capabilities instead of opening a probe context per throw.
+      shouldForceDesktopRenderer: this.desktop,
+      shouldForceMobileRenderer: !this.desktop,
       maxParticles: Math.max(96, Math.round(420 * density)),
       baseColor: 0xffffff,
       blending: spec.blend,
@@ -46,7 +51,7 @@ class DiceParticleSystem {
     });
     this.renderer = renderer;
     this.system = new System(180).addRenderer(renderer);
-    const texture = makeParticleTexture(spec.shape);
+    const texture = this.texture = makeParticleTexture(spec.shape);
     this.emitters = (selected || this.box.diceList.slice(0, diceCount)).map(die => {
       const emitter = makeEmitter(spec, texture, density);
       emitter.followedDie = die;
@@ -56,7 +61,6 @@ class DiceParticleSystem {
     });
     this.stopTimer = setTimeout(() => this.emitters.forEach(emitter => emitter.stopEmit()), spec.duration * 1000);
     this.lastFrame = performance.now();
-    this.frame = requestAnimationFrame(time => this.tick(time));
   }
 
   tick(time) {
@@ -64,19 +68,25 @@ class DiceParticleSystem {
     const delta = Math.min(.05, Math.max(0, (time - this.lastFrame) / 1000));
     this.lastFrame = time;
     this.emitters.forEach(emitter => {
-      const position = emitter.followedDie?.body?.position || emitter.followedDie?.position;
+      const position = emitter.followedDie?.position;
       if (position) emitter.setPosition(position);
     });
     if (this.renderer) this.renderer.camera = this.box.camera;
     this.system.tick(delta);
-    this.box.renderer?.render(this.box.scene, this.box.camera);
-    if (this.system.getCount() || this.emitters.some(emitter => emitter.isEmitting)) {
-      this.frame = requestAnimationFrame(next => this.tick(next));
-    } else this.clear();
+
+    if (!this.system.getCount() && !this.emitters.some(emitter => emitter.isEmitting)) this.clear();
   }
 
-  finish() {
+  // Physics and settling own the frame loop until the dice stop moving.
+  // Only particles that outlive the throw need independent frames.
+  finish(render) {
     this.emitters.forEach(emitter => emitter.stopEmit());
+    const drain = time => {
+      this.tick(time);
+      render();
+      if (this.system) this.frame = requestAnimationFrame(drain);
+    };
+    if (this.system) this.frame = requestAnimationFrame(drain);
   }
 
   clear() {
@@ -85,7 +95,13 @@ class DiceParticleSystem {
     this.frame = null;
     this.stopTimer = null;
     this.emitters = [];
+    // Nebula releases the atlas and removes Points, but leaves the GPU
+    // geometry, material and input canvas texture to the caller.
     this.system?.destroy();
+    this.renderer?.geometry.dispose();
+    this.renderer?.material.dispose();
+    this.texture?.dispose();
+    this.texture = null;
     this.system = null;
     this.renderer = null;
   }
@@ -179,5 +195,5 @@ function drawGlyph(ctx) {
 }
 
 function noParticleSystem() {
-  return { begin() {}, finish() {}, destroy() {} };
+  return { begin() {}, tick() {}, finish() {}, destroy() {} };
 }
