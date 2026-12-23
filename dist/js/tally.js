@@ -1,7 +1,7 @@
-import {natural,timeEntries,drawNatural,gold,blue} from './naturals.js'
-import {particleProfile} from './dice-particle-profiles.js'
+import {natural,timeEntries,drawNatural,gold,blue} from './naturals.js?v=320452493a6e'
+import {particleProfile} from './dice-particle-profiles.js?v=92bf0e709517'
 
-import {contributions,resultToken} from './results.js'
+import {contributions,resultToken} from './results.js?v=c4b29986a875'
 export {contributions}
 
 const clamp=x=>Math.max(0,Math.min(1,x))
@@ -107,7 +107,7 @@ export async function tally(result,view,stage,status,onAdd){
   const entries=contributions(result)
   const baseline=change?result.total-change.value:0
   const profile=particleProfile(view.material.effect)
-  const colors={ruby:'#ff5474',gold:'#ffe092',silver:'#e0f6ff',bronze:'#feb882',amethyst:'#daacff',crimson:'#ff8596',emerald:'#65ffc0',sapphire:'#80d6ff',obsidian:'#c4caff',rose:'#ffb6d3',verdigris:'#69ffed'}
+  const colors={ruby:'#ff5474',gold:'#ffe092',copper:'#ffb491',platinum:'#e7eeff','rusty-iron':'#ffc696',silver:'#e0f6ff',bronze:'#feb882',amethyst:'#daacff',crimson:'#ff8596',emerald:'#65ffc0',sapphire:'#80d6ff',obsidian:'#c4caff',rose:'#ffb6d3',verdigris:'#69ffed'}
   const accent=profile?.color[1]||colors[view.material.id]||getComputedStyle(stage).getPropertyValue('--trim')
   const shape=profile?.shape||({snow:'crystal',sun:'ember',knot:'glyph',moon:'star'})[stage.dataset.pattern]||'star'
   const canvas=document.createElement('canvas')

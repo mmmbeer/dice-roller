@@ -1,10 +1,10 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {count,generate,notation,types} from '../dist/js/roll.js'
-import {DICE_MATERIALS} from '../dist/js/dice-materials.js'
+import {DICE_MATERIALS,openingMaterial} from '../dist/js/dice-materials.js'
 import {existsSync} from 'node:fs'
 test('Every theme preview is present',()=>{
- assert.equal(DICE_MATERIALS.length,22)
+ assert.equal(DICE_MATERIALS.length,32)
  for(const m of DICE_MATERIALS)if(m.previewAsset)assert.ok(existsSync('dist/assets/dice/textures/'+m.previewAsset))
 })
 test('Counts and notation',()=>{
@@ -35,4 +35,14 @@ test('Each dice finish matches a tray and can be overridden independently',()=>{
    if(t.texture)assert.ok(existsSync('dist/assets/dice/textures/'+t.texture+'.webp'))
    if(t.pattern!=='plain')assert.ok(existsSync('dist/'+t.pattern+'.svg'))
  }
+})
+
+test('Every visit can start with any other finish and its matching tray',()=>{
+  const ids=DICE_MATERIALS.map(m=>m.id)
+  for(const previous of [undefined,'obsolete',...ids]){
+    const choices=ids.filter(id=>id!==previous)
+    const picked=choices.map((_,index)=>openingMaterial(previous,()=>(index+.5)/choices.length).id)
+    assert.deepEqual(picked,choices)
+    for(const id of picked)assert.equal(resolveTray('match',id).id,id)
+  }
 })

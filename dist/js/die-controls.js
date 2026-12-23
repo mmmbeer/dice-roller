@@ -1,5 +1,5 @@
 import {THREE} from '../vendor/dice-runtime.js'
-import {slots} from './roll.js'
+import {slots} from './roll.js?v=d5ab117b9f5c'
 
 // Build a screen-space hit region from each resting mesh. No raycasting or
 // pointer tracking is needed while the dice are moving.

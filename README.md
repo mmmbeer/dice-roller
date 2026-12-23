@@ -2,7 +2,7 @@
 
 [Open the dice roller](https://dice.dndadventurerslog.com/) or [try six d6](https://dice.dndadventurerslog.com/?d6=6).
 
-Select a mix of dice from d4 through d100. Roll the tray, shake a supported phone after enabling motion, or click or flick a single die to reroll it. Use the dice and tray icons to change their themes independently.
+Select a mix of dice from d4 through d100. Roll the tray, shake a supported phone after enabling motion, or click or flick a single die to reroll it. Each visit starts with a random dice theme and matching tray. Use **Themes** to the left of **Roll** to change the dice or choose a different tray.
 
 ## Run locally
 
@@ -16,11 +16,14 @@ Open [localhost](http://127.0.0.1:8000/). No build step is required. Use HTTPS o
 
 The public source includes the playback code. The licensed sound recordings are excluded, so local rolls are silent. The optional audio file goes at `dist/assets/tray.mp3`. Its clip offsets and lengths in seconds are defined in `dist/js/cues.js`.
 
+After editing styles or scripts, run `node scripts/version-assets.mjs` to update the stylesheet filename and module URLs. Commit the resulting changes with your edits.
+
 ## Test
 
 Use Node.js 24 to run the tests.
 
 ```sh
+node scripts/version-assets.mjs --check
 node --test tests/*.mjs
 ```
 

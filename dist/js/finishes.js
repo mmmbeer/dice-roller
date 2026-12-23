@@ -1,3 +1,5 @@
+import {specialShader} from './special-finishes.js?v=443393269670'
+import {coreShader,starsShader,setLightPool} from './core-light.js?v=7540f718b2f9'
 import {THREE as T} from '../vendor/dice-runtime.js'
 
 // Use the planes of the actual numbered faces, not the narrow bevel triangles.
@@ -26,10 +28,22 @@ export const vertexShader=`
 uniform float radius;
 varying vec3 pos, n, v, incident, localNormal;
 varying vec2 st;
+#if defined(POLISHED) || defined(SPECIAL)
+varying vec3 viewPos;
+#endif
+#ifdef BLACK_HOLE
+varying vec3 localNorth;
+#endif
 void main(){
   vec4 mv=modelViewMatrix*vec4(position,1.);
   st=uv;
   pos=position/radius;
+  #if defined(POLISHED) || defined(SPECIAL)
+    viewPos=mat3(modelViewMatrix)*pos/length(modelViewMatrix[0].xyz);
+  #endif
+  #ifdef BLACK_HOLE
+    localNorth=normalize(normalMatrix[1]);
+  #endif
   n=normalize(normalMatrix*normal);
   localNormal=normal;
   v=-mv.xyz;
@@ -40,10 +54,16 @@ void main(){
 export const fragmentShader=`
 varying vec3 pos, n, v, incident, localNormal;
 varying vec2 st;
+#if defined(POLISHED) || defined(SPECIAL)
+varying vec3 viewPos;
+#endif
+#ifdef BLACK_HOLE
+varying vec3 localNorth;
+#endif
 uniform vec3 tint;
 uniform sampler2D labelMap, faceMap;
 uniform float bevel;
-#ifdef JEWEL
+#ifdef FACE_COUNT
 uniform vec4 planes[FACE_COUNT];
 #endif
 
@@ -58,9 +78,18 @@ float noise(vec2 p){
   return mix(mix(hash(i),hash(i+vec2(1,0)),t.x),
              mix(hash(i+vec2(0,1)),hash(i+1.),t.x),t.y);
 }
+#if defined(RUST) || defined(CORE) || defined(SPECIAL)
+// Blend adjacent slices so the pattern keeps its scale even on vertical faces.
+float fieldNoise(vec3 p){
+  vec2 offset=vec2(31.,57.);
+  vec2 base=p.xy+floor(p.z)*offset;
+  return mix(noise(base),noise(base+offset),smoothstep(0.,1.,fract(p.z)));
+}
+#endif
 float strip(float d,float w){
   return 1.-smoothstep(w*.32,w,abs(d));
 }
+${starsShader}
 // A large softbox, a cool side strip and a warm horizon give each plane
 // a different reflection. The reflection stays fixed as the mesh rotates.
 vec3 studio(vec3 r){
@@ -70,6 +99,19 @@ vec3 studio(vec3 r){
         +vec3(.73,.88,1.)*strip(b+.39,.19)*.86
         +vec3(1.,.82,.55)*strip(r.y-.64,.085)*.94;
 }
+#if defined(POLISHED) || defined(CORE) || defined(SPECIAL)
+// The second closest face approaches the surface at a physical edge.
+// This also covers bevels narrower than a pixel, without tracing triangle seams.
+float edgeLight(){
+  float first=2.,second=2.;
+  for(int i=0;i<FACE_COUNT;i++){
+    float d=planes[i].w-dot(planes[i].xyz,pos);
+    second=min(second,max(first,d));
+    first=min(first,d);
+  }
+  return max(bevel,1.-smoothstep(.012,.047,second));
+}
+#endif
 void main(){
   vec3 N=normalize(n),V=normalize(v);
   float facing=max(dot(N,V),0.);
@@ -113,6 +155,47 @@ void main(){
   float digit=smoothstep(.24,.73,texture2D(faceMap,st).g);
   vec3 gold=vec3(1.,.86,.50)+vec3(.04,.12,.23)*strip(st.y-.53,.13);
   vec3 ink=mix(vec3(.10,.044,.017),gold,digit);
+#elif defined(SPECIAL)
+${specialShader}
+#elif defined(CORE)
+${coreShader}
+#elif defined(POLISHED)
+  float edge=edgeLight();
+  float grain=noise(st*vec2(33.,218.))-.5;
+  // A slight crown bends the reflections across each flat face. Keep the
+  // lights in camera space so they sweep across the bevels during a throw.
+  vec3 R=normalize(refl+.58*viewPos+grain*.016);
+  float band=dot(R,vec3(.76,.59,-.27));
+  float key=strip(band+.13,.25);
+  float soft=strip(band+.13,.48);
+  float fill=strip(dot(R,vec3(-.46,.8,.39))+.21,.24);
+  float sky=.44+.22*N.y+.11*N.z+.09*N.x+.09*R.y;
+  vec3 metal=tint*(sky+.22*soft+.30*key+grain*.065)
+            +vec3(.70,.85,1.)*(.14+.44*tint)*fill
+            +vec3(1.,.95,.87)*(.13*key+.26*strip(band+.13,.055));
+  vec3 lip=mix(tint,vec3(1.),.33);
+  #ifdef RUST
+    // Vary oxide coverage in object space. Pitted patches break up the
+    // reflections, with bare steel exposed on the worn ridges.
+    float pits=fieldNoise(pos*72.);
+    float oxide=.55*fieldNoise(pos*4.5+fieldNoise(pos*8.))+.27*fieldNoise(pos*15.)+.18*pits;
+    float rust=smoothstep(.41,.59,oxide);
+    vec3 scale=mix(vec3(.25,.085,.04),tint*1.45,smoothstep(.45,.73,oxide));
+    vec3 iron=vec3(.46,.51,.57)*(sky+.32*key+.46*fill+.31*soft+grain*.21);
+    metal=mix(iron,scale*(.62+.42*pits+.25*N.y),rust);
+    lip=vec3(.76,.82,.89);
+    vec3 ink=mix(vec3(.07,.034,.02),vec3(1.,.92,.77),smoothstep(.44,.77,texture2D(faceMap,st).g));
+  #else
+    // Leave headroom for glints and pick out the engraving on dark facets.
+    vec3 excess=max(metal-.81,vec3(0.));
+    metal=metal-excess+excess/(1.+6.*excess);
+    float outline=smoothstep(.42,.85,texture2D(faceMap,st).g)*(1.-smoothstep(.17,.47,metal.g));
+    vec3 ink=mix(vec3(.073,.044,.052),lip*.88,outline);
+  #endif
+  float sweep=dot(viewPos,vec3(.83,.56,0.))+.42*refl.x-.25*refl.y;
+  float flare=strip(sweep+.34,.15)+strip(sweep-.62,.095);
+  vec3 glint=lip*(.61+.29*N.y+.24*rim)+studio(R)*.52+vec3(1.,.97,.89)*flare;
+  color=mix(metal,glint,edge)+edge*(1.-edge)*flare*.42;
 #else
   // A satin finish has fine scratches along the face, with broader bands
   // of reflected light. The grain moves with the die rather than the camera.
@@ -136,10 +219,23 @@ void main(){
 
 export function applyFinish(mesh,theme){
   const jewel=theme.kind==='gem'
-  if(!jewel&&theme.kind!=='metal'&&theme.id!=='verdigris')return
+  setLightPool(mesh,theme.light)
+  const special=theme.kind==='special'
+  if(!special&&!theme.light&&!jewel&&theme.kind!=='metal'&&theme.id!=='verdigris')return
   const {planes,radius}=facePlanes(mesh.geometry)
   const tint=new T.Color(theme.color)
-  const defines=jewel?{JEWEL:1,FACE_COUNT:planes.length}:theme.id==='verdigris'?{PATINA:1}:{}
+  const defines={}
+  if(special){
+    defines.SPECIAL=1
+    defines[theme.id.toUpperCase().replaceAll('-','_')]=1
+  }else if(theme.light)defines.CORE=1
+  if(theme.id==='starfield')defines.STARFIELD=1
+  if(theme.id==='stormglass')defines.STORM=1
+  if(jewel)defines.JEWEL=1
+  if(theme.id==='verdigris')defines.PATINA=1
+  if(theme.finish==='polished'||theme.finish==='rust')defines.POLISHED=1
+  if(theme.finish==='rust')defines.RUST=1
+  if(special||jewel||defines.POLISHED||defines.CORE)defines.FACE_COUNT=planes.length
   const materials=mesh.material
   mesh.material=materials.map((original,index)=>{
     const mat=new T.ShaderMaterial({
@@ -149,7 +245,7 @@ export function applyFinish(mesh,theme){
         bevel:{value:index===0?1:0},labelMap:{value:original.bumpMap||original.map},
         faceMap:{value:original.map}
       },
-      transparent:jewel,depthTest:true,depthWrite:true,side:T.FrontSide
+      transparent:jewel||!!(defines.STORM||defines.STARFIELD||defines.NECROMANCY||defines.LIQUID_MAGIC),depthTest:true,depthWrite:true,side:T.FrontSide
     })
     // The tally uses the factory's exact embossed digit masks, including d4 faces.
     mat.map=original.map
