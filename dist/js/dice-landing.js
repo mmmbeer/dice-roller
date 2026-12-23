@@ -82,7 +82,7 @@ export function settleDice(targets,render){
       for(const {d,origin,target} of targets){
         d.position.lerpVectors(origin,target,1-(1-fraction)**3)
       }
-      try{render(now)}catch(error){reject(error);return}
+      try{render(now,fraction===1)}catch(error){reject(error);return}
       if(fraction<1)requestAnimationFrame(settle)
       else resolve(true)
     }

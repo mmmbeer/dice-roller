@@ -2,7 +2,7 @@
 
 Reviewed December 22, 2026. Baseline commit `5f46154` in the GitHub repository.
 
-## Measurements
+## Initial audit measurements
 
 | Metric | Before | After |
 | --- | ---: | ---: |
@@ -36,9 +36,34 @@ The existing random sampler selects the value. Previously the tray could show an
 - Tally layout and sequencing are separate from canvas drawing. Material construction is separate from shader source.
 - The vendor directory holds generated libraries and shader modules. Keep their license files. The line limit test includes vendor code, application code, tools and tests.
 
+## Follow-up on large throws
+
+The renderer previously issued one draw per triangle for both the main view and shadows. The factory's d20 has 20 face triangles and 96 bevel triangles. Combining adjacent ranges with the same material reduces the d20 to 21 draws per pass. It preserves vertex order, UVs, face IDs, collision shapes and shadow resolution. Each shared geometry is processed once.
+
+| 32 d20s with shadows | Original at 2× | Grouped at 2× | Grouped at 1× during slow motion frames |
+| --- | ---: | ---: | ---: |
+| Emerald draw calls | 7,425 | 1,345 | 1,345 |
+| Emerald render and readback | 229.6 ms | 118.1 ms | 67.3 ms |
+| Starfield draw calls | 7,457 | 1,377 | 1,377 |
+| Starfield render and readback | 251.5 ms | 141.2 ms | 74.8 ms |
+
+These are cloud Chrome measurements at a 390 × 660 CSS pixel tray size. The browser sampled nine rotating poses per configuration after two warmup frames. The timer includes a synchronous one-pixel readback to wait for queued WebGL work. It excludes physics, tally, particle emission and time waiting for the next browser frame. Browser scheduling varied widely. These measurements cannot predict phone frame rates or battery use.
+
+At full resolution, both test scenes produced identical output before and after grouping. The comparison read all 4,118,400 RGBA channels per scene. Both passes together still drew 7,426 triangles for Emerald and 7,490 for Starfield.
+
+During a throw, three consecutive frame intervals above 36 ms trigger one temporary reduction on high-density screens. An interval of 1.5 seconds or longer resets the streak. The tray retains at least one render pixel per CSS pixel and restores the original resolution for the final draw. The result, controls and physics stay independent of render resolution.
+
+The optional benchmark stays outside the deployed site. To repeat it, serve the repository root on loopback and open [the rendering profile](http://127.0.0.1:8000/scripts/render-profile.html). It compares the factory geometry and the grouped geometry in the same browser session.
+
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
+
+The follow-up build uses 249,138 gzip bytes for the required modules and 268,864 with optional effects. A browser test rolled 32 d20s and rerolled the last one after changing themes. Both totals matched the sum of visible results. The other 31 dice kept their values.
+
 ## Remaining performance risks in priority order
 
-1. Test 32 dice with shadows and complex materials on a physical mobile GPU. No device frame-rate or battery measurements were collected. Measure frame times before reducing visual quality.
+1. Test 32 dice with shadows and complex materials on a physical mobile GPU. No device frame-rate or battery measurements were collected. Check the adaptive resolution thresholds against real device frame times.
 2. Check cold-start latency on high-latency mobile connections. The smaller payload uses more module requests. Compare a waterfall with the existing preloads before adding more preloads.
 3. Profile the history dialog with 20 maximum-size rolls. It still formats up to 1,399,860 values when opened. Consider expanding one roll at a time if that workload is common.
 

@@ -1,11 +1,12 @@
+import {motionResolution} from './motion-resolution.js?v=f324dfc476c2'
 import {DiceBox} from '../vendor/dice-box.js?v=9f6a89edb441'
 import {diceTheme,materialById} from './dice-materials.js?v=b8f511e7e34e'
 import {dieControls} from './die-controls.js?v=edc2d3dd94de'
 import {faceStamp} from './face-light.js?v=7eae8cb41dee'
 import {simulateThrow} from './throw-physics.js?v=1eaeac8dbcef'
-import {syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=413e9ce35dae'
+import {syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=4df3368755c7'
 import {layout,switchArea,gridPosition,reuseWalls} from './tray-layout.js?v=a1e97983120d'
-import {faceUp,landingFace,groupTargets,individualTarget,settleDice} from './dice-landing.js?v=11817bda5cc0'
+import {faceUp,landingFace,groupTargets,individualTarget,settleDice} from './dice-landing.js?v=9fa615df0aeb'
 
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)')
 
@@ -77,7 +78,7 @@ export function createDiceTray(container,theme,select){
     })
     return work
   }
-  async function toss(push,impact,selected){
+  async function toss(push,impact,selected,resolution){
     const shake=push&&!selected
     const bounds=shake?switchArea(box,container,true):layout(box,container,current.dice.length)
     prepareBodies(box.diceList,selected)
@@ -87,7 +88,10 @@ export function createDiceTray(container,theme,select){
       return landingFace(die,current.dice[index],index)
     })
     particles?.begin(appearance.effect,moving.length,moving)
-    const flight=simulateThrow(box,bounds,push,frame,moving,impact,faces)
+    const flight=simulateThrow(box,bounds,push,time=>{
+      resolution.sample(time)
+      frame(time)
+    },moving,impact,faces)
     if(shake)motion=flight
     try{await flight.done}finally{
       motion=null
@@ -119,6 +123,7 @@ export function createDiceTray(container,theme,select){
       }
       return
     }
+    const resolution=motionResolution(box.renderer)
     rolling=true
     try{
       // A slow optional download must not delay a roll.
@@ -126,14 +131,23 @@ export function createDiceTray(container,theme,select){
       syncDice(box,dice,appearance)
       const selected=change&&box.diceList[change.mesh]
       const start=selected?.position.clone()
-      const faces=await toss(push,impact,selected)
+      const faces=await toss(push,impact,selected,resolution)
       const bounds=layout(box,container,dice.length)
       const targets=change?[individualTarget(box.diceList,change,start,bounds,faces[0].depth)]
         :groupTargets(box.diceList,dice,bounds,faces)
-      const animated=await settleDice(targets,frame)
-      if(!animated)render()
+      // Changing the backing resolution clears the canvas. Restore inside
+      // the last draw so a blank frame cannot appear before the tally.
+      const animated=await settleDice(targets,(time,final)=>{
+        if(final)resolution.restore()
+        frame(time)
+      })
+      if(!animated){
+        resolution.restore()
+        render()
+      }
       return stamps(targets)
     }finally{
+      resolution.restore()
       stage.classList.remove('shaking')
       particles?.finish(render)
       rolling=false

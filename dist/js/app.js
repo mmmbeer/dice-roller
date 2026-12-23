@@ -5,7 +5,7 @@ import {notation,generate,urlCounts,reroll} from './roll.js?v=0911e04816d4'
 import {frame} from './ornament.js?v=aa8408b60a2d'
 import {appearance} from './appearance.js?v=a54cd85c5c08'
 import {openingMaterial} from './dice-materials.js?v=b8f511e7e34e'
-import {createDiceTray} from './dice-3d.js?v=c6eb26f6e71f'
+import {createDiceTray} from './dice-3d.js?v=2f00f4e0d4c9'
 import {audioControls} from './audio-controls.js?v=14ec05fec369'
 import {countControls} from './count-controls.js?v=672062b1e381'
 

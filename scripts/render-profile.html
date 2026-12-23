@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<base href="../dist/">
+<title>Dice render profile</title>
+<style>
+  body{background:#211c31;color:white;font:16px system-ui}
+  #diceCanvas{width:390px;height:660px;float:left;margin-right:20px}
+  pre{white-space:pre-wrap}
+</style>
+<div id="diceCanvas"></div>
+<h1>32 dice with shadows</h1>
+<pre id="report">Preparing 390 × 660 tray at 2× resolution…</pre>
+<script type="module">
+import {DiceBox} from './vendor/dice-runtime.js'
+import {diceTheme,materialById} from './js/dice-materials.js'
+import {syncDice,refreshMaterials} from './js/dice-pool.js'
+import {layout,gridPosition,reuseWalls} from './js/tray-layout.js'
+import {faceUp} from './js/dice-landing.js'
+
+const report=document.getElementById('report')
+const tray=document.getElementById('diceCanvas')
+const theme=materialById('emerald')
+const box=new DiceBox('#diceCanvas',{
+  baseScale:60,shadows:true,sounds:false,light_intensity:.91,
+  theme_customColorset:diceTheme(theme),theme_colorset:'custom',
+  theme_texture:theme.texture,theme_material:theme.surface,
+  assetPath:new URL('./assets/dice/',document.baseURI).href
+})
+box.resizeWorld=()=>{}
+reuseWalls(box)
+const dice=Array.from({length:32},(_,i)=>({sides:20,value:1+i%20}))
+const nextFrame=()=>new Promise(requestAnimationFrame)
+const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)].toFixed(1)
+function render(){
+  box.renderer.info.reset()
+  box.renderer.render(box.scene,box.camera)
+}
+function pixels(all=false){
+  // Force completion on this frame. Keep readback out of production code.
+  const gl=box.renderer.getContext()
+  const w=all?gl.drawingBufferWidth:1,h=all?gl.drawingBufferHeight:1
+  const bytes=new Uint8Array(4*w*h)
+  gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
+  return bytes
+}
+function compare(groups,original){
+  const geometry=box.diceList[0].geometry
+  geometry.groups=original
+  render()
+  const before=pixels(true)
+  geometry.groups=groups
+  render()
+  const after=pixels(true)
+  if(!after.some((b,i)=>i%4===3&&b>0))throw Error('Empty output')
+  const changed=after.reduce((n,b,i)=>n+Number(b!==before[i]),0)
+  report.textContent+='\nDifferences at full resolution: '+changed+' of '+after.length+' channels'
+}
+async function measure(label,groups,ratio){
+  const submit=[],complete=[]
+  box.diceList[0].geometry.groups=groups
+  if(box.renderer.getPixelRatio()!==ratio)box.renderer.setPixelRatio(ratio)
+  for(let i=0;i<11;i++){
+    await nextFrame()
+    box.diceList.forEach((mesh,j)=>{
+      mesh.rotation.set(.023*i*(j%4+1),.18*j,.045*i)
+    })
+    const start=performance.now()
+    render()
+    const submitted=performance.now()
+    pixels()
+    if(i>=2){
+      complete.push(performance.now()-start)
+      submit.push(submitted-start)
+    }
+  }
+  const {calls,triangles}=box.renderer.info.render
+  report.textContent+='\n'+label+' · '+calls+' draws · '+triangles+' triangles · submit '+median(submit)+' ms · through readback '+median(complete)+' ms'
+}
+async function profile(label,groups,original){
+  report.textContent+='\n'+label
+  compare(groups,original)
+  await measure('Original 2×',original,2)
+  await measure('Grouped 2×',groups,2)
+  await measure('Grouped 1×',groups,1)
+  box.renderer.setPixelRatio(2)
+  render()
+}
+async function run(){
+  await box.initialize()
+  box.renderer.setPixelRatio(2)
+  box.renderer.info.autoReset=false
+  const bounds=layout(box,tray,dice.length)
+  const sample=box.DiceFactory.create('d20',box.colorData)
+  const original=sample.geometry.groups
+  for(const material of sample.material)material.dispose()
+  syncDice(box,dice,theme)
+  const groups=box.diceList[0].geometry.groups
+  box.diceList.forEach((mesh,i)=>{
+    const [x,y]=gridPosition(i,dice.length,bounds)
+    mesh.position.set(x,y,0)
+    faceUp(mesh,20,dice[i].value,.1)
+  })
+  report.textContent='390 × 660 at 2× · 2 warmup frames · median of 9 samples'
+  await profile('Emerald d20',groups,original)
+  await refreshMaterials(box,materialById('starfield'))
+  await profile('Starfield d20',groups,original)
+  report.textContent+='\nFinished'
+}
+run().catch(error=>report.textContent+='\n'+error.stack)
+</script>
