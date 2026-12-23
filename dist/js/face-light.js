@@ -23,7 +23,7 @@ export function faceStamp(die,side,value,camera,rect,stage){
   let left=size,right=0,top=size,bottom=0
   for(const {materialIndex:id,start,count} of geometry.groups){
     if(!id||(side===4?id===face:id!==face))continue
-    const source=die.material[id]?.bumpMap?.image
+    const source=die.material.digitMasks?.[id]??die.material[id]?.bumpMap?.image
     if(!source)continue
     for(let j=start;j<start+count;j+=3){
       const [a,b,c]=[j,j+1,j+2].map(i=>{

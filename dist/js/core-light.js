@@ -1,7 +1,50 @@
+import {count,lightUniforms} from './interior-lights.js?v=1602494f5122'
 import {THREE as T} from '../vendor/three.js?v=16c0398441ea'
 
 // Sparse point stars with a small halo and diffraction spikes on the brightest.
 export const starsShader=`
+#ifdef STORM
+// Piecewise-linear ridges preserve the sharp corners of a lightning leader.
+float zigzag(float y,float seed){
+  float cell=floor(y);
+  return mix(hash(vec2(cell,seed)),hash(vec2(cell+1.,seed)),fract(y))-.5;
+}
+float leader(float y,float seed){
+  return .42*zigzag(y*3.4,seed)+.16*zigzag(y*10.,seed+13.)+.063*zigzag(y*31.,seed+7.);
+}
+#endif
+#ifdef STARFIELD
+uniform vec4 starPoints[${count}];
+// Track the nearest point along a sight line through the crystal. A small
+// bend preserves a coherent constellation across neighboring glass facets.
+vec3 starlight(vec3 origin,vec3 direction){
+  vec3 delta=vec3(0.);
+  float nearest=4.,pulse=0.,depth=0.,warm=0.;
+  for(int i=0;i<${count};i++){
+    vec4 lamp=starPoints[i];
+    vec3 toLight=lamp.xyz-origin;
+    float t=dot(toLight,direction);
+    vec3 offset=toLight-direction*t;
+    float d2=dot(offset,offset);
+    if(d2<nearest&&t>0.){
+      delta=offset;
+      nearest=d2;
+      pulse=lamp.w;
+      depth=t;
+      warm=step(.3,lamp.y);
+    }
+  }
+  vec3 east=normalize(cross(direction,abs(direction.y)<.95?vec3(0.,1.,0.):vec3(1.,0.,0.)));
+  vec2 d=abs(vec2(dot(delta,east),dot(delta,cross(direction,east))));
+  float r=sqrt(nearest);
+  float source=strip(r,.019+.025*pulse);
+  float spikes=strip(min(d.x,d.y),.009+.007*pulse)*strip(r,.055+.12*pulse);
+  float halo=exp(-r*17.)*1.15+.38*strip(r,.077+.052*pulse);
+  vec3 tint=mix(vec3(.22,.61,1.),vec3(1.,.45,.16),warm);
+  float intensity=pulse*(1.2-.27*depth);
+  return intensity*(vec3(1.,.99,.92)*(1.9*source+spikes)+tint*halo);
+}
+#endif
 #if defined(STARFIELD) || defined(BLACK_HOLE)
 vec3 stars(vec2 p,float density,float size){
   vec2 cell=floor(p);
@@ -26,7 +69,7 @@ export const coreShader=`
   vec3 inner=pos+ray*travel;
   float core=exp(-3.6*dot(inner,inner));
   float edge=edgeLight();
-  float digit=smoothstep(.4,.78,texture2D(faceMap,st).g);
+  float digit=smoothstep(.4,.78,printed.g);
   #ifdef STARFIELD
     // Project two layers onto each facet, offset by refraction at different depths.
     vec3 axis=normalize(localNormal);
@@ -39,47 +82,71 @@ export const coreShader=`
     float nebula=strip(dot(p,vec3(.58,.72,.38))+.56*(dust-.79),.44);
     float light=nebula*smoothstep(.34,1.26,dust)*(.65+.55*core);
     vec3 mist=mix(vec3(.18,.36,1.),vec3(.97,.24,.76),smoothstep(.43,.88,fieldNoise(p*3.)));
-    color=vec3(.026,.036,.125)+vec3(.075,.08,.24)*(core+.26*N.y)
-         +light*mist+stars((sky+.37*drift)*6.5,.51,.075)
-         +.74*stars((sky+.90*drift)*14.5,.39,.10)
-         +shine*(.065+rim*.16)+edge*(vec3(.26,.23,.55)+shine*.43);
-    alpha=.94+.06*min(1.,edge+light);
+    vec3 beams=starlight(pos,normalize(mix(normalize(incident),ray,.22)));
+    color=vec3(.012,.017,.083)+vec3(.042,.042,.17)*(core+.26*N.y)
+         +light*mist*.77+.78*stars((sky+.37*drift)*5.,.47,.091)
+         +.51*stars((sky+.90*drift)*11.5,.38,.115)
+         +beams+.095*rim+shine*(.052+rim*.12)+edge*(vec3(.23,.20,.54)+shine*.36);
+    alpha=.95+.05*min(1.,edge+light+beams.b);
     vec3 ink=mix(vec3(.035,.016,.096),vec3(1.,.96,.8),digit);
   #elif defined(STORM)
-    vec3 p=pos+ray*travel*.55;
-    float cloud=.55*fieldNoise(p*3.3+fieldNoise(p*6.))+.29*fieldNoise(p*11.)+.16*fieldNoise(p*29.);
+    float time=glowState.x,flash=glowState.y,seed=glowState.z;
+    vec3 p=pos+ray*travel*.54;
+    vec3 mist=p+vec3(.04*sin(time),-.055*time,.03*time);
+    float cloud=.66*fieldNoise(mist*3.3+fieldNoise(mist*5.))+.34*fieldNoise(mist*10.);
     float light=core*smoothstep(.19,.74,cloud);
-    // Thin, irregular discharge paths embedded below the glass.
-    float bolt=fieldNoise(p*3.6)+.23*fieldNoise(p*13.)+.12*fieldNoise(p*37.);
-    float arc=abs(bolt-.65);
-    float charge=smoothstep(.23,.67,cloud);
-    vec3 glass=mix(vec3(.025,.037,.16),vec3(.22,.17,.57),cloud);
-    color=glass*(.61+.34*N.y+.21*facing)
-         +vec3(.015,.34,.83)*light
-         +vec3(.06,.47,1.)*strip(arc,.14)*charge
-         +vec3(.79,1.,1.)*strip(arc,.026)*charge
+    // A continuous discharge climbs through the glass behind the engraving.
+    // Each facet refracts it slightly differently at two interior depths.
+    vec3 bend=refract(-V,N,.79);
+    vec2 lens=viewPos.xy+viewPos.z*mix(-V.xy,bend.xy,.46);
+    float turn=seed*2.4+.25*sin(time*.49);
+    vec2 bolt=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*lens;
+    float spine=leader(bolt.y,seed);
+    float mainArc=abs(bolt.x-spine);
+    float forkA=.23-bolt.y,forkB=bolt.y+.18;
+    float fork1=abs(bolt.x-.43*leader(.23,seed)-.82*forkA-.57*spine);
+    float fork2=abs(bolt.x-.57*leader(-.18,seed)+1.04*forkB-.43*spine);
+    float branches=min(fork1+max(0.,-forkA)+max(0.,forkA-.61),
+                       fork2+max(0.,-forkB)+max(0.,forkB-.47));
+    float arc=min(mainArc,branches*1.46);
+    float field=strip(arc,.22);
+    float charge=.12+.88*flash;
+    vec3 glass=mix(vec3(.016,.024,.115),vec3(.21,.175,.54),cloud);
+    color=glass*(.63+.34*N.y+.21*facing)
+         +vec3(.08,.38,.87)*(light*(.61+.64*flash)+field*charge)
+         +vec3(.12,.55,1.)*strip(arc,.067)*charge
+         +vec3(.9,1.,1.)*strip(arc,.016+.009*flash)*(.17+1.83*flash)
          +vec3(.06,.17,.31)*rim+shine*(.12+.15*rim)
-         +edge*(vec3(.10,.28,.46)+shine*.27);
-    alpha=.85+.15*min(1.,light+edge+charge*strip(arc,.14));
+         +edge*(vec3(.10,.28,.46)+shine*.27+flash*vec3(.12,.26,.4));
+    alpha=.87+.13*min(1.,light+edge+field*charge);
     vec3 ink=mix(vec3(.018,.026,.10),vec3(.96,1.,1.),digit);
   #else
     float grit=fieldNoise(pos*65.);
     float rock=fieldNoise(pos*9.)+.35*fieldNoise(pos*22.)+.14*grit;
     float fissure=abs(fieldNoise(pos*3.4+rock*.29)+.18*rock-.63);
-    float heat=.59+.41*core;
-    float crack=strip(fissure,.069);
-    float hot=strip(fissure,.024);
-    vec3 crust=vec3(.18,.14,.16)*(.22+rock*.84+grit*.28)*(.85+.48*N.y+.23*facing);
-    color=crust+.09*shine+edge*(.12*shine+vec3(.14,.062,.035))
-         +vec3(.78,.068,.008)*strip(fissure,.175)*heat
-         +vec3(1.,.42,.012)*crack*heat
-         +vec3(.55,.56,.23)*hot*heat*heat;
+    // Keep both banks of each fissure fixed in object space. Moving
+    // temperature fronts illuminate the channel and its inner walls.
+    float t=glowState.x;
+    float channel=dot(pos,vec3(.65,-.74,.37))+.32*fieldNoise(pos*2.8+3.1);
+    float stream=channel*13.-t*2.35;
+    float streak=.5+.5*sin(stream+1.1*sin(channel*6.-t*1.2));
+    float eddy=.5+.5*sin(stream*1.93+.77*rock-t*.79);
+    float flow=.7*streak+.3*eddy;
+    float heat=clamp(.22+.78*flow+.15*core+.24*glowState.y,0.,1.);
+    float crack=strip(fissure,.079);
+    float hot=strip(fissure,.035);
+    vec3 crust=vec3(.17,.135,.15)*(.22+rock*.84+grit*.28)*(.85+.48*N.y+.23*facing);
+    vec3 lava=mix(vec3(.68,.036,.005),vec3(1.,.49,.032),heat);
+    color=crust+.075*shine+edge*(.12*shine+vec3(.145,.055,.021))
+         +vec3(.77,.073,.008)*strip(fissure,.186)*heat
+         +lava*crack*(.57+.53*heat)
+         +vec3(.78,.6,.34)*hot*smoothstep(.46,1.,heat);
     vec3 ink=mix(vec3(.094,.026,.008),vec3(1.,.96,.79),digit);
   #endif
 `
 
 // A single translucent patch per die lets the core cast color on the tray.
-// Share both the plane and materials. No lights or idle redraws needed.
+// Share both the plane and materials. Vary intensity without adding scene lights.
 const patches=new Map()
 let plane
 export function setLightPool(mesh,source){
@@ -89,7 +156,7 @@ export function setLightPool(mesh,source){
   if(!patches.has(source)){
     plane??=new T.PlaneGeometry(2,2)
     patches.set(source,new T.ShaderMaterial({
-      uniforms:{tone:{value:new T.Color(source)}},
+      uniforms:{tone:{value:new T.Color(source)},spill:{value:1}},
       transparent:true,depthWrite:false,
       vertexShader:`
         varying vec2 point;
@@ -98,7 +165,8 @@ export function setLightPool(mesh,source){
           vec3 center=modelMatrix[3].xyz;
           float size=length(modelMatrix[0].xyz);
           strength=1.-smoothstep(.44,1.8,center.z/size);
-          point=position.xy;
+          // Collapse the quad when the light can no longer reach the felt.
+          point=position.xy*step(.00001,strength);
           vec3 floorPoint=vec3(center.xy+size*point,1.);
           gl_Position=projectionMatrix*viewMatrix*vec4(floorPoint,1.);
         }`,
@@ -106,13 +174,15 @@ export function setLightPool(mesh,source){
         varying vec2 point;
         varying float strength;
         uniform vec3 tone;
+        uniform float spill;
         void main(){
           float falloff=1.-smoothstep(.23,1.,length(point));
-          gl_FragColor=vec4(tone,.46*strength*falloff*falloff);
+          gl_FragColor=vec4(tone,.46*spill*strength*falloff*falloff);
         }`
     }))
   }
   const pool=new T.Mesh(plane,patches.get(source))
+  pool.material.onBeforeRender=lightUniforms
   pool.name='core-light'
   if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere()
   pool.scale.setScalar(mesh.geometry.boundingSphere.radius*1.84)

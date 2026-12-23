@@ -18,7 +18,10 @@ function mountBoard(stage,status,entries,baseline,accent){
   const canvas=document.createElement('canvas')
   canvas.className='flight'
   canvas.setAttribute('aria-hidden','true')
-  const width=stage.clientWidth,height=stage.clientHeight,dpr=Math.min(2,devicePixelRatio)
+  const width=stage.clientWidth,height=stage.clientHeight
+  // Only the transient overlay is scaled. Keep the DOM score and WebGL
+  // canvas at their native resting resolution throughout the tally.
+  const dpr=Math.min(devicePixelRatio,entries.length>=12?1.5:2,Math.max(1,Math.sqrt(1800000/(width*height))))
   canvas.width=width*dpr;canvas.height=height*dpr
   const ctx=canvas.getContext('2d')
   const board=document.createElement('div')

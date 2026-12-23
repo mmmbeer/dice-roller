@@ -1,6 +1,6 @@
 import {THREE} from '../vendor/three.js?v=16c0398441ea'
 import {gridPosition} from './tray-layout.js?v=a1e97983120d'
-import {separate,singleLanding} from './throw-physics.js?v=0f00a6def41b'
+import {separate,singleLanding} from './throw-physics.js?v=61a8ffdffcb6'
 
 const zAxis=new THREE.Vector3(0,0,1)
 export function faceUp(die,side,value,angle){

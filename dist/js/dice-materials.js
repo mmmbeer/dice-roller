@@ -21,10 +21,10 @@ const METALS = [
 
 const TEXTURES = [
   texture("dragon-scale", "Dragon Scale", "#356f58", "#eaffd9", "dragon", "dragon.webp", "none", "shimmer", "Layered emerald scales"),
-  texture("starfield", "Starfield", "#18255a", "#ffffff", "none", "astral.webp", "glass", "comet", "Layered stars in a luminous violet nebula", "#815add"),
-  texture("molten-core", "Molten Core", "#6e2117", "#fff0bf", "none", "fire.webp", "metal", "embers", "Black stone split by glowing lava", "#ff4a0b"),
+  texture("starfield", "Starfield", "#18255a", "#ffffff", "none", "astral.webp", "glass", "comet", "Twinkling stars suspended in a violet nebula", "#815add"),
+  texture("molten-core", "Molten Core", "#6e2117", "#fff0bf", "none", "fire.webp", "metal", "embers", "Molten lava flowing through cracks in black stone", "#ff4a0b"),
   texture("frost-crystal", "Frost Crystal", "#8ec9d8", "#102a36", "ice", "ice.webp", "glass", "snow", "Clouded ice and frozen veins"),
-  texture("stormglass", "Stormglass", "#334a72", "#f4fbff", "none", "cloudy.alt.webp", "glass", "lightning", "Blue glass lit by lightning", "#419bff"),
+  texture("stormglass", "Stormglass", "#334a72", "#f4fbff", "none", "cloudy.alt.webp", "glass", "lightning", "Forked lightning flashing through blue storm clouds", "#419bff"),
   texture("ancient-bone", "Ancient Bone", "#c5ad7c", "#2d2418", "paper", "paper.webp", "wood", null, "Weathered bone and dark pores"),
   texture("burled-wood", "Burled Wood", "#7c4d2b", "#fff0cf", "wood", "wood.webp", "wood", null, "Warm wood grain and knots"),
   texture("moon-marble", "Moon Marble", "#a9adb4", "#171b22", "marble", "marble.webp", "glass", null, "Pale stone with charcoal veins"),
@@ -35,13 +35,13 @@ const TEXTURES = [
 // These finishes generate the pattern in the shader. Keep the factory
 // textures plain so the engraving mask contains only the numbers.
 const SPECIAL = [
-  special("electronics", "Electronics", "#097087", "Circuit traces and electric blue contacts", "metal", "lightning", "#19ceff"),
-  special("necromancy", "Necromancy", "#37204e", "Spectral green wisps in dark violet glass", "glass", "spirits", "#39efaf"),
-  special("black-hole", "Black Hole", "#141325", "Dark center with a curved disk of starlight", "glass", "comet", "#a856fb"),
-  special("sunburst", "Sunburst", "#ff9622", "Radiant gold with fine solar rays", "glass", "solar", "#ffa324"),
-  special("liquid-magic", "Liquid Magic", "#ac38cd", "Turquoise and magenta currents in glass", "glass", "potion", "#c349ff"),
+  special("electronics", "Electronics", "#097087", "Electric pulses racing along copper circuits", "metal", "lightning", "#19ceff"),
+  special("necromancy", "Necromancy", "#37204e", "Ghost lights drifting through violet glass", "glass", "spirits", "#39efaf"),
+  special("black-hole", "Black Hole", "#141325", "Streams of light orbiting a dark center", "glass", "comet", "#a856fb"),
+  special("sunburst", "Sunburst", "#ff9622", "Solar flares rippling across golden rays", "glass", "solar", "#ffa324"),
+  special("liquid-magic", "Liquid Magic", "#ac38cd", "A glowing pink potion that splashes inside turquoise glass", "glass", "potion", "#c349ff"),
   special("leather", "Leather", "#964823", "Chestnut hide with waxed thread", "wood", null, null),
-  special("radioactive", "Radioactive", "#9ace17", "Luminous lime with black hazard markings", "metal", "isotope", "#b6ff16")
+  special("radioactive", "Radioactive", "#9ace17", "Pulsing green light beneath black hazard markings", "metal", "isotope", "#b6ff16")
 ]
 
 function special(id,name,color,description,surface,effect,light) {

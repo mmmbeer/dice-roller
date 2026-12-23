@@ -1,12 +1,13 @@
-import {motionResolution} from './motion-resolution.js?v=f324dfc476c2'
+import {interiorMotion} from './interior-motion.js?v=97c077c39c7d'
+import {motionResolution} from './motion-resolution.js?v=36158f8d8f4a'
 import {DiceBox} from '../vendor/dice-box.js?v=9f6a89edb441'
-import {diceTheme,materialById} from './dice-materials.js?v=b8f511e7e34e'
+import {diceTheme,materialById} from './dice-materials.js?v=e6e8b53e4749'
 import {dieControls} from './die-controls.js?v=aa5edc790b48'
-import {faceStamp} from './face-light.js?v=2b5168e7cfff'
-import {simulateThrow} from './throw-physics.js?v=0f00a6def41b'
-import {syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=0e68e575ce60'
+import {faceStamp} from './face-light.js?v=8d232088dcfc'
+import {simulateThrow} from './throw-physics.js?v=61a8ffdffcb6'
+import {limitFaceTextures,syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=a66981efee4c'
 import {layout,switchArea,gridPosition,reuseWalls} from './tray-layout.js?v=a1e97983120d'
-import {faceUp,landingFace,groupTargets,individualTarget,settleDice} from './dice-landing.js?v=cae4c4478c90'
+import {faceUp,landingFace,groupTargets,individualTarget,settleDice} from './dice-landing.js?v=870100fe1ed1'
 
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)')
 
@@ -20,6 +21,7 @@ function createBox(theme){
   })
   box.resizeWorld=()=>{}
   reuseWalls(box)
+  limitFaceTextures(box.DiceFactory)
   return box
 }
 
@@ -28,7 +30,16 @@ export function createDiceTray(container,theme,select){
   const box=createBox(appearance)
   const stage=container.parentElement
   const controls=dieControls(container,box,select)
-  const render=()=>box.renderer.render(box.scene,box.camera)
+  const interiors=interiorMotion(box,reduced,()=>render(false),document.getElementById('picker'))
+  // Particles can outlive the throw. Reuse the final shadow map for
+  // those frames and for changes that only recolor the same meshes.
+  function render(moved=true){
+    const renderer=box.renderer
+    renderer.shadowMap.autoUpdate=false
+    if(moved)renderer.shadowMap.needsUpdate=true
+    interiors.update(appearance.id,rolling||!!particles?.system)
+    renderer.render(box.scene,box.camera)
+  }
   let motion,particles,loading
   function loadEffects(){
     if(!appearance.effect||reduced.matches)return
@@ -69,12 +80,17 @@ export function createDiceTray(container,theme,select){
     await work
     if(!rolling&&dice===current.dice)arrange()
   }
+  let requestedTheme
   function setAppearance(id){
+    requestedTheme=id
     work=work.then(async()=>{
+      // A slow texture fetch can outlive several taps. Skip superseded
+      // selections instead of building and drawing each one in turn.
+      if(requestedTheme!==id||appearance.id===id)return
       appearance=materialById(id)
       loadEffects()
       await refreshMaterials(box,appearance)
-      render()
+      if(requestedTheme===id)render(false)
     })
     return work
   }
@@ -91,9 +107,10 @@ export function createDiceTray(container,theme,select){
     const flight=simulateThrow(box,bounds,push,time=>{
       resolution.sample(time)
       frame(time)
-    },moving,impact,faces)
+    },moving,impact,faces,interiors.begin(moving))
     if(shake)motion=flight
     try{await flight.done}finally{
+      interiors.end()
       motion=null
       if(shake)switchArea(box,container,false)
     }
@@ -125,7 +142,7 @@ export function createDiceTray(container,theme,select){
       }
       return
     }
-    const resolution=motionResolution(box.renderer)
+    const resolution=motionResolution(box.renderer,dice.length)
     rolling=true
     try{
       // A slow optional download must not delay a roll.
@@ -151,8 +168,9 @@ export function createDiceTray(container,theme,select){
     }finally{
       resolution.restore()
       stage.classList.remove('shaking')
-      particles?.finish(render)
+      particles?.finish(()=>render(false))
       rolling=false
+      if(!particles?.system)interiors.schedule()
     }
   }
   new ResizeObserver(()=>{

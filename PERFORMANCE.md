@@ -1,5 +1,35 @@
 # Adventurer’s Dice performance review
 
+## Material and mobile rendering audit, December 23, 2026
+
+The baseline was GitHub commit `0eac1c0`. Use this section for the current renderer. The earlier tables below describe earlier releases.
+
+### Findings and changes
+
+- **Draw calls.** Grouping adjacent triangles still required 21 draws per d20 in each of the color and shadow passes. WebGL 2 now reads engraved labels from independent layers in one texture. Dice of a given shape share the same shader material and texture until the last instance leaves the tray or the theme changes. One die takes one draw per pass. A glowing die still has its own patch of light on the tray. WebGL 1 and unreadable source images retain the grouped fallback.
+- **Lighting.** Polished, glowing and special finishes previously scanned every face plane per fragment to find the nearest edge. The renderer now computes adjacent plane distances once on each supported shape and interpolates them. Refraction and leather stitching retain the full plane data they need. The shader skips drawing a light patch that cannot reach the tray. Particle-only frames reuse the last shadow map.
+- **Texture memory.** The library generated a duplicate set of face canvases for its face-swapping API. The roller uses physical rotation and never addresses that set. Limiting creation to the referenced range reduced cache entries from 148 to 82 across all seven shapes. That avoids 33 MiB of raw RGBA canvas data (83 to 50 MiB). This is a dimension-based estimate for the factory cache, not a measurement of total memory. Layer packing adds a CPU buffer and a GPU texture per active shape, typically two bytes per texel plus GPU mipmaps. Patina uses four bytes per texel.
+- **Mobile fill cost.** On trays with a short side up to 600 CSS pixels and at least 12 visible dice, motion starts at up to 1.5× resolution. This reduces pixels by 43.75% compared with 2×. Sustained slow frames can lower it further. The final draw restores full resolution, capped at 2× as before. Motion and tally buffers target at most 1.8 million pixels, with a floor of one pixel per CSS pixel on dense screens. Large tallies cap their own overlay at 1.5×. The score, physical motion and random results are independent of these changes.
+
+### Publishing and cache verification
+
+A returning browser initially mixed a cached dependency with the new entry script despite a changed URL query. The static release uses content hashes in bundle filenames. The required application and shared engine load in two requests (234,630 gzip bytes) instead of 46 (254,220 gzip bytes for the revised unbundled source). A third request adds particles only when needed. The two previous entry URLs import the current bundle for visitors with older HTML. Source files in `dist/` stay directly runnable. Install build dependencies with `npm ci`. Run `node scripts/version-assets.mjs` after source edits, then `npm run build` to produce the ignored `build/` directory for hosting. Rebuild before local site previews and deployment.
+
+### Paired WebGL measurements
+
+32 d20s with shadows at 390 × 660 CSS pixels in cloud Chrome. Each row compares the prior grouped path to the layered path in the same session. Times are medians in milliseconds over nine poses after two warmup frames.
+
+| Finish | Draws at 2× | CPU submission at 2× | Render through readback at 2× | New motion at 1.5× through readback |
+| --- | ---: | ---: | ---: | ---: |
+| Emerald | 1,345 → 65 | 13.1 → 1.2 | 647.7 → 511.5 | 326.5 |
+| Starfield | 1,377 → 97 | 12.1 → 3.1 | 821.4 → 580.9 | 301.6 |
+| Gold | 1,345 → 65 | 8.7 → 1.4 | 678.3 → 245.2 | 168.0 |
+| Stormglass | 1,377 → 97 | 19.4 → 1.9 | 1,326.5 → 509.9 | 392.6 |
+
+Both paths drew the same triangle counts. For all four finishes, each of the 4,118,400 color and alpha channels differed by at most one step out of 255 in both the face-up and rotated comparisons. The harness deliberately blocks on a one-pixel readback for timing. It excludes physics, particles, texture preparation, UI and browser scheduling between frames. The first exploratory Emerald pass had slower readback with layers (454.7 to 634.9 ms) despite faster submission. Cloud timings varied substantially, so use the draw counts and image checks as the reproducible results. These timings are not phone frame rates. Test real mobile GPU frame pacing, first-use texture packing and heat before drawing conclusions about battery use.
+
+The comparison harness is `scripts/render-profile.html`. Run from the repository root using the local server instructions below. The profile is excluded from the published application.
+
 Reviewed December 22, 2026. Baseline commit `5f46154` in the GitHub repository.
 
 ## Initial audit measurements
@@ -53,7 +83,7 @@ At full resolution, both test scenes produced identical output before and after 
 
 During a throw, three consecutive frame intervals above 36 ms trigger one temporary reduction on high-density screens. An interval of 1.5 seconds or longer resets the streak. The tray retains at least one render pixel per CSS pixel and restores the original resolution for the final draw. The result, controls and physics stay independent of render resolution.
 
-The optional benchmark stays outside the deployed site. To repeat it, serve the repository root on loopback and open [the rendering profile](http://127.0.0.1:8000/scripts/render-profile.html). It compares the factory geometry and the grouped geometry in the same browser session.
+The optional benchmark stays outside the deployed site. To repeat it, serve the repository root on loopback and open [the rendering profile](http://127.0.0.1:8000/scripts/render-profile.html). It now compares the grouped and layered materials in the same browser session.
 
 ```sh
 python3 -m http.server 8000 --bind 127.0.0.1
