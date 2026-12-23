@@ -1,0 +1,20 @@
+# Private audio and cue provenance
+*.[mM][pP]3
+*.[wW][aA][vV]
+*.[oO][gG][gG]
+*.opus
+*.aac
+*.m4a
+*.flac
+*.wavpack
+*.aiff
+*.weba
+*.webm
+*.zip
+scripts/sound-sources.md
+# Local setup
+.env
+.env.*
+.openai/
+node_modules/
+.DS_Store
