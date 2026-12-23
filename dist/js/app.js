@@ -1,15 +1,19 @@
+import {setupAppMode} from './app-mode.js?v=477a785544b0'
+import {themeHint} from './theme-hint.js?v=4ba146e50000'
 import {createHistory} from './roll-history.js?v=7970cf131fbd'
-import {tally} from './tally.js?v=f20c458012b0'
+import {tally} from './tally.js?v=efdf30ae456a'
 import {setupShake} from './shake.js?v=a3dbc7d9bc3e'
 import {notation,generate,urlCounts,reroll} from './roll.js?v=0911e04816d4'
 import {frame} from './ornament.js?v=aa8408b60a2d'
-import {appearance} from './appearance.js?v=a54cd85c5c08'
-import {openingMaterial} from './dice-materials.js?v=b8f511e7e34e'
-import {createDiceTray} from './dice-3d.js?v=b482ee834afe'
+import {appearance} from './appearance.js?v=ffbf9568ce9c'
+import {openingMaterial} from './dice-materials.js?v=e6e8b53e4749'
+import {createDiceTray} from './dice-3d.js?v=057e12105fea'
 import {audioControls} from './audio-controls.js?v=14ec05fec369'
 import {countControls} from './count-controls.js?v=672062b1e381'
 
 const $=id=>document.getElementById(id)
+if($('installDialog'))setupAppMode()
+const resetHint=themeHint($('theme'))
 const get=key=>{try{return localStorage.getItem(key)}catch{}}
 const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{}}
 let material=openingMaterial(get('theme'))
@@ -46,6 +50,7 @@ function refresh(preview=false){
   $('clear').disabled=!formula||busy
   $('roll').disabled=!formula||busy
   $('theme').disabled=busy
+  resetHint()
   $('roll').setAttribute('aria-busy',busy)
   $('empty').hidden=!!formula||!tray
   refreshCounts(busy)

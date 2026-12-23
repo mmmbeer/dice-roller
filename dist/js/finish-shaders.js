@@ -1,11 +1,21 @@
-import {specialShader} from './special-finishes.js?v=443393269670'
-import {coreShader,starsShader} from './core-light.js?v=4f080bd14a9f'
+import {specialShader} from './special-finishes.js?v=1cd94d7ee86e'
+import {coreShader,starsShader} from './core-light.js?v=0a4a8d06fa5c'
 
 export const vertexShader=`
 uniform float radius;
+#ifdef EDGE_GAPS
+attribute vec4 edgeGaps;
+attribute float fifthGap;
+varying vec4 gaps;
+varying float lastGap;
+#endif
+#ifdef FACE_LAYERS
+attribute float faceLayer;
+flat out float layer;
+#endif
 varying vec3 pos, n, v, incident, localNormal;
 varying vec2 st;
-#if defined(POLISHED) || defined(SPECIAL)
+#if defined(POLISHED) || defined(SPECIAL) || defined(STORM)
 varying vec3 viewPos;
 #endif
 #ifdef BLACK_HOLE
@@ -14,8 +24,15 @@ varying vec3 localNorth;
 void main(){
   vec4 mv=modelViewMatrix*vec4(position,1.);
   st=uv;
+  #ifdef EDGE_GAPS
+    gaps=edgeGaps;
+    lastGap=fifthGap;
+  #endif
+  #ifdef FACE_LAYERS
+    layer=faceLayer;
+  #endif
   pos=position/radius;
-  #if defined(POLISHED) || defined(SPECIAL)
+  #if defined(POLISHED) || defined(SPECIAL) || defined(STORM)
     viewPos=mat3(modelViewMatrix)*pos/length(modelViewMatrix[0].xyz);
   #endif
   #ifdef BLACK_HOLE
@@ -31,15 +48,28 @@ void main(){
 export const fragmentShader=`
 varying vec3 pos, n, v, incident, localNormal;
 varying vec2 st;
-#if defined(POLISHED) || defined(SPECIAL)
+#if defined(POLISHED) || defined(SPECIAL) || defined(STORM)
 varying vec3 viewPos;
 #endif
 #ifdef BLACK_HOLE
 varying vec3 localNorth;
 #endif
 uniform vec3 tint;
+#ifdef RADIANCE
+// Elapsed time, activity and the seed of the current discharge.
+uniform vec3 glowState;
+#endif
+#ifdef LIQUID_MAGIC
+uniform vec3 liquid;
+#endif
+#ifdef FACE_LAYERS
+flat in float layer;
+uniform highp sampler2DArray faces;
+#define bevel (1.-step(.5,layer))
+#else
 uniform sampler2D labelMap, faceMap;
 uniform float bevel;
+#endif
 #ifdef FACE_COUNT
 uniform vec4 planes[FACE_COUNT];
 #endif
@@ -76,7 +106,15 @@ vec3 studio(vec3 r){
         +vec3(.73,.88,1.)*strip(b+.39,.19)*.86
         +vec3(1.,.82,.55)*strip(r.y-.64,.085)*.94;
 }
-#if defined(POLISHED) || defined(CORE) || defined(SPECIAL)
+#ifdef EDGE_GAPS
+varying vec4 gaps;
+varying float lastGap;
+float edgeLight(){
+  vec2 nearest=min(gaps.xy,gaps.zw);
+  float edge=min(min(nearest.x,nearest.y),lastGap);
+  return max(bevel,1.-smoothstep(.012,.047,edge));
+}
+#elif defined(POLISHED) || defined(CORE) || defined(SPECIAL)
 // The second closest face approaches the surface at a physical edge.
 // This also covers bevels narrower than a pixel, without tracing triangle seams.
 float edgeLight(){
@@ -97,7 +135,15 @@ void main(){
   vec3 shine=studio(normalize(refl+vec3(pos.xy*.18,0.)));
   vec3 color;
   float alpha=1.;
-  float engraving=(1.-texture2D(labelMap,st).r)*(1.-bevel);
+  #ifdef FACE_LAYERS
+    vec4 sampleData=texture(faces,vec3(st.x,1.-st.y,layer));
+    vec3 printed=sampleData.bga;
+    float emboss=sampleData.r;
+  #else
+    vec3 printed=texture2D(faceMap,st).rgb;
+    float emboss=texture2D(labelMap,st).r;
+  #endif
+  float engraving=(1.-emboss)*(1.-bevel);
   float mask=smoothstep(.18,.72,engraving);
   vec2 q=pos.xy+pos.z*vec2(.32,-.61);
 #ifdef JEWEL
@@ -129,7 +175,7 @@ void main(){
        +bevel*(vec3(.17)+glow*.33+shine*.29);
   color+=vec3(1.,.67,.15)*smoothstep(.44,.70,fleck)*.8;
   alpha=clamp(.53+.15*depth+caustic*.25+bevel*.29+rim*.25,.62,.98);
-  float digit=smoothstep(.24,.73,texture2D(faceMap,st).g);
+  float digit=smoothstep(.24,.73,printed.g);
   vec3 gold=vec3(1.,.86,.50)+vec3(.04,.12,.23)*strip(st.y-.53,.13);
   vec3 ink=mix(vec3(.10,.044,.017),gold,digit);
 #elif defined(SPECIAL)
@@ -161,12 +207,12 @@ ${coreShader}
     vec3 iron=vec3(.46,.51,.57)*(sky+.32*key+.46*fill+.31*soft+grain*.21);
     metal=mix(iron,scale*(.62+.42*pits+.25*N.y),rust);
     lip=vec3(.76,.82,.89);
-    vec3 ink=mix(vec3(.07,.034,.02),vec3(1.,.92,.77),smoothstep(.44,.77,texture2D(faceMap,st).g));
+    vec3 ink=mix(vec3(.07,.034,.02),vec3(1.,.92,.77),smoothstep(.44,.77,printed.g));
   #else
     // Leave headroom for glints and pick out the engraving on dark facets.
     vec3 excess=max(metal-.81,vec3(0.));
     metal=metal-excess+excess/(1.+6.*excess);
-    float outline=smoothstep(.42,.85,texture2D(faceMap,st).g)*(1.-smoothstep(.17,.47,metal.g));
+    float outline=smoothstep(.42,.85,printed.g)*(1.-smoothstep(.17,.47,metal.g));
     vec3 ink=mix(vec3(.073,.044,.052),lip*.88,outline);
   #endif
   float sweep=dot(viewPos,vec3(.83,.56,0.))+.42*refl.x-.25*refl.y;
@@ -183,7 +229,7 @@ ${coreShader}
   color=tint*(sky+grain*.17+brush*.12)+mirror*(.12+.56*tint)
        +bevel*(.24*tint+.18)+rim*.21;
   #ifdef PATINA
-    vec3 mottled=texture2D(faceMap,st).rgb;
+    vec3 mottled=printed;
     color=mix(color,mottled*.74+mirror*.31,.56);
     vec3 ink=vec3(.99,.94,.74);
   #else

@@ -14,7 +14,8 @@
 <script type="module">
 import {DiceBox} from './vendor/dice-runtime.js'
 import {diceTheme,materialById} from './js/dice-materials.js'
-import {syncDice,refreshMaterials} from './js/dice-pool.js'
+import {applyFinish} from './js/finishes.js'
+import {limitFaceTextures,syncDice,refreshMaterials} from './js/dice-pool.js'
 import {layout,gridPosition,reuseWalls} from './js/tray-layout.js'
 import {faceUp} from './js/dice-landing.js'
 
@@ -29,6 +30,7 @@ const box=new DiceBox('#diceCanvas',{
 })
 box.resizeWorld=()=>{}
 reuseWalls(box)
+limitFaceTextures(box.DiceFactory)
 const dice=Array.from({length:32},(_,i)=>({sides:20,value:1+i%20}))
 const nextFrame=()=>new Promise(requestAnimationFrame)
 const median=values=>values.sort((a,b)=>a-b)[Math.floor(values.length/2)].toFixed(1)
@@ -44,27 +46,33 @@ function pixels(all=false){
   gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,bytes)
   return bytes
 }
-function compare(groups,original){
-  const geometry=box.diceList[0].geometry
-  geometry.groups=original
+function use(materials){
+  box.diceList.forEach((mesh,i)=>mesh.material=materials[i])
+}
+function compare(original,optimized){
+  use(original)
   render()
   const before=pixels(true)
-  geometry.groups=groups
+  use(optimized)
   render()
   const after=pixels(true)
   if(!after.some((b,i)=>i%4===3&&b>0))throw Error('Empty output')
-  const changed=after.reduce((n,b,i)=>n+Number(b!==before[i]),0)
-  report.textContent+='\nDifferences at full resolution: '+changed+' of '+after.length+' channels'
+  let delta=0,max=0,changed=0
+  after.forEach((b,i)=>{
+    const diff=Math.abs(b-before[i])
+    delta+=diff
+    max=Math.max(max,diff)
+    changed+=Number(diff>1)
+  })
+  report.textContent+='\nChannels differing by >1: '+changed+' of '+after.length+', mean '+(delta/after.length).toFixed(4)+', max '+max
 }
-async function measure(label,groups,ratio){
+async function measure(label,materials,ratio){
   const submit=[],complete=[]
-  box.diceList[0].geometry.groups=groups
+  use(materials)
   if(box.renderer.getPixelRatio()!==ratio)box.renderer.setPixelRatio(ratio)
   for(let i=0;i<11;i++){
     await nextFrame()
-    box.diceList.forEach((mesh,j)=>{
-      mesh.rotation.set(.023*i*(j%4+1),.18*j,.045*i)
-    })
+    box.diceList.forEach((mesh,j)=>mesh.rotation.set(.023*i*(j%4+1),.18*j,.045*i))
     const start=performance.now()
     render()
     const submitted=performance.now()
@@ -77,13 +85,24 @@ async function measure(label,groups,ratio){
   const {calls,triangles}=box.renderer.info.render
   report.textContent+='\n'+label+' · '+calls+' draws · '+triangles+' triangles · submit '+median(submit)+' ms · through readback '+median(complete)+' ms'
 }
-async function profile(label,groups,original){
-  report.textContent+='\n'+label
-  compare(groups,original)
-  await measure('Original 2×',original,2)
-  await measure('Grouped 2×',groups,2)
-  await measure('Grouped 1×',groups,1)
+async function profile(theme){
+  if(theme.id!=='emerald')await refreshMaterials(box,theme)
+  const optimized=box.diceList.map(mesh=>mesh.material)
+  if(!optimized[0].defines?.FACE_LAYERS)throw Error('Layered material unavailable')
+  const original=box.diceList.map(mesh=>{
+    const plain=box.DiceFactory.create(mesh.notation.type,box.colorData)
+    applyFinish(plain,theme)
+    return plain.material
+  })
+  box.diceList.forEach((mesh,i)=>faceUp(mesh,20,dice[i].value,.1))
+  report.textContent+='\n'+theme.name
+  compare(original,optimized)
+  await measure('Grouped 2×',original,2)
+  await measure('Layered 2×',optimized,2)
+  compare(original,optimized)
+  await measure('Layered 1.5×',optimized,1.5)
   box.renderer.setPixelRatio(2)
+  for(const materials of original)for(const mat of materials)mat.dispose()
   render()
 }
 async function run(){
@@ -91,20 +110,13 @@ async function run(){
   box.renderer.setPixelRatio(2)
   box.renderer.info.autoReset=false
   const bounds=layout(box,tray,dice.length)
-  const sample=box.DiceFactory.create('d20',box.colorData)
-  const original=sample.geometry.groups
-  for(const material of sample.material)material.dispose()
   syncDice(box,dice,theme)
-  const groups=box.diceList[0].geometry.groups
   box.diceList.forEach((mesh,i)=>{
     const [x,y]=gridPosition(i,dice.length,bounds)
     mesh.position.set(x,y,0)
-    faceUp(mesh,20,dice[i].value,.1)
   })
   report.textContent='390 × 660 at 2× · 2 warmup frames · median of 9 samples'
-  await profile('Emerald d20',groups,original)
-  await refreshMaterials(box,materialById('starfield'))
-  await profile('Starfield d20',groups,original)
+  for(const id of ['emerald','starfield','gold','stormglass'])await profile(materialById(id))
   report.textContent+='\nFinished'
 }
 run().catch(error=>report.textContent+='\n'+error.stack)

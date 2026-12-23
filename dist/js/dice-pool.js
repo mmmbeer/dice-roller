@@ -1,5 +1,23 @@
-import {applyFinish} from './finishes.js?v=236a454794fc'
-import {diceTheme} from './dice-materials.js?v=b8f511e7e34e'
+import {setLightPool} from './core-light.js?v=0a4a8d06fa5c'
+import {applyFinish} from './finishes.js?v=afe10521f5f7'
+import {diceTheme} from './dice-materials.js?v=e6e8b53e4749'
+
+// The vendor presets repeat every numbered label to support face swapping.
+// This roller rotates the geometry instead. Bound texture creation to the
+// actual material indices, without editing presets shared by other boxes.
+export function limitFaceTextures(factory){
+  const create=factory.createMaterials.bind(factory)
+  const trimmed=new WeakMap()
+  factory.createMaterials=(preset,...args)=>{
+    const shape=factory.geometries[preset.type]
+    if(!shape||preset.shape==='d4')return create(preset,...args)
+    if(!trimmed.has(shape)){
+      const limit=1+Math.max(...shape.groups.map(g=>g.materialIndex))
+      trimmed.set(shape,{...preset,labels:preset.labels.slice(0,limit)})
+    }
+    return create(trimmed.get(shape),...args)
+  }
+}
 
 // Dice Box emits a group per triangle. Combine only adjacent ranges that
 // already use the same material. Leave vertex order, UVs and face IDs intact.
@@ -17,12 +35,31 @@ export function groupSurfaces(geometry){
   grouped.add(geometry)
 }
 
+// Shared layered materials belong to the shape, not to an individual
+// throw. Only reuse them inside one box and one theme.
+function assignFinish(box,die,theme,shared){
+  const cached=shared.get(die.geometry)
+  if(cached){
+    for(const mat of die.material)mat.dispose()
+    die.material=cached
+    setLightPool(die,theme.light)
+    return
+  }
+  applyFinish(die,theme,box.renderer?.capabilities.isWebGL2)
+  if(!Array.isArray(die.material))shared.set(die.geometry,die.material)
+}
+
+function materials(die){
+  return Array.isArray(die.material)?die.material:[die.material]
+}
+
 // The list stays in result order. Reuse the matching shapes even when adding
 // a smaller die shifts all subsequent indices.
 export function syncDice(box,dice,theme){
   if(dice.length===box.diceList.length&&dice.every(({sides},i)=>box.diceList[i].notation.type==='d'+sides))return
-  const available=new Map()
+  const available=new Map(),shared=new Map()
   for(const mesh of box.diceList){
+    if(!Array.isArray(mesh.material))shared.set(mesh.geometry,mesh.material)
     const type=mesh.notation.type
     if(!available.has(type))available.set(type,[])
     available.get(type).push(mesh)
@@ -42,16 +79,19 @@ export function syncDice(box,dice,theme){
     die.position.copy(die.body.position)
     die.body.sleepSpeedLimit=30
     die.body.sleepTimeLimit=.22
-    applyFinish(die,theme)
+    assignFinish(box,die,theme,shared)
   }
+  const retained=new Set(box.diceList.map(die=>die.material))
+  const retired=new Set()
   for(const unused of available.values()){
     for(const die of unused){
       box.scene.remove(die)
       box.world.removeBody(die.body)
-      for(const material of die.material)material.dispose()
+      if(!retained.has(die.material))for(const mat of materials(die))retired.add(mat)
       if(die.geometry!==box.DiceFactory.geometries[die.notation.type])die.geometry.dispose()
     }
   }
+  for(const mat of retired)mat.dispose()
 }
 
 // The factory owns face textures across count changes. Free even those for
@@ -68,14 +108,21 @@ export async function refreshMaterials(box,theme){
   box.theme_material=theme.surface
   await box.loadTheme({colorset:'custom',texture:theme.texture,material:theme.surface})
   factory.materials_cache={}
+  const shared=new Map()
+  for(const mat of new Set(box.diceList.flatMap(materials))){
+    textures.add(mat.map)
+    textures.add(mat.bumpMap)
+    mat.dispose()
+  }
   for(const die of box.diceList){
-    for(const material of die.material){
-      textures.add(material.map)
-      textures.add(material.bumpMap)
-      material.dispose()
+    const cached=shared.get(die.geometry)
+    if(cached){
+      die.material=cached
+      setLightPool(die,theme.light)
+      continue
     }
     die.material=factory.create(die.notation.type,box.colorData).material
-    applyFinish(die,theme)
+    assignFinish(box,die,theme,shared)
   }
   for(const texture of textures)texture?.dispose()
 }

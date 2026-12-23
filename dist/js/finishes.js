@@ -1,5 +1,8 @@
-import {vertexShader,fragmentShader} from './finish-shaders.js?v=729fac571fc0'
-import {setLightPool} from './core-light.js?v=4f080bd14a9f'
+import {constellation,lightUniforms} from './interior-lights.js?v=1602494f5122'
+import {addEdgeDistances} from './edge-distances.js?v=9e82e6670b31'
+import {faceLayers} from './face-layers.js?v=b801454d8907'
+import {vertexShader,fragmentShader} from './finish-shaders.js?v=d94a6cadb462'
+import {setLightPool} from './core-light.js?v=0a4a8d06fa5c'
 import {THREE as T} from '../vendor/three.js?v=16c0398441ea'
 
 // Use the planes of the actual numbered faces, not the narrow bevel triangles.
@@ -24,7 +27,7 @@ export function facePlanes(geometry){
   return shape
 }
 
-export function applyFinish(mesh,theme){
+export function applyFinish(mesh,theme,layered=false){
   const jewel=theme.kind==='gem'
   setLightPool(mesh,theme.light)
   const special=theme.kind==='special'
@@ -44,17 +47,46 @@ export function applyFinish(mesh,theme){
   if(theme.finish==='rust')defines.RUST=1
   if(special||jewel||defines.POLISHED||defines.CORE)defines.FACE_COUNT=planes.length
   const materials=mesh.material
-  mesh.material=materials.map((original,index)=>{
-    const mat=new T.ShaderMaterial({
-      vertexShader,fragmentShader,defines,
-      uniforms:{
-        planes:{value:planes},radius:{value:radius},tint:{value:tint},
-        bevel:{value:index===0?1:0},labelMap:{value:original.bumpMap||original.map},
-        faceMap:{value:original.map}
-      },
-      transparent:jewel||!!(defines.STORM||defines.STARFIELD||defines.NECROMANCY||defines.LIQUID_MAGIC),depthTest:true,depthWrite:true,side:T.FrontSide
+  const transparent=jewel||!!(defines.STORM||defines.STARFIELD||defines.NECROMANCY||defines.LIQUID_MAGIC)
+  const interior={}
+  if(defines.STARFIELD)interior.starPoints={value:constellation(planes)}
+  if(defines.LIQUID_MAGIC)interior.liquid={value:new T.Vector3()}
+  if(theme.light&&!defines.STARFIELD&&!defines.LIQUID_MAGIC){
+    defines.RADIANCE=1
+    interior.glowState={value:new T.Vector3(0,.5,0)}
+  }
+  const make=maps=>{
+    const material=new T.ShaderMaterial({
+      vertexShader,fragmentShader,defines,transparent,
+      uniforms:{planes:{value:planes},radius:{value:radius},tint:{value:tint},...interior,...maps}
     })
-    // The tally uses the factory's exact embossed digit masks, including d4 faces.
+    if(theme.light)material.onBeforeRender=lightUniforms
+    return material
+  }
+  if(layered){
+    let texture
+    try{texture=faceLayers(mesh.geometry,materials,defines.PATINA)}
+    catch(error){console.warn('Using individual face textures',error)}
+    if(texture){
+      defines.FACE_LAYERS=1
+      if(!jewel&&defines.FACE_COUNT&&addEdgeDistances(mesh.geometry,{planes,radius})){
+        defines.EDGE_GAPS=1
+        // Only refraction and leather stitches still need the hull planes.
+        if(!defines.LEATHER)delete defines.FACE_COUNT
+      }
+      const mat=make({faces:{value:texture}})
+      mat.digitMasks=materials.map(m=>m.bumpMap?.image)
+      mat.addEventListener('dispose',()=>texture.dispose())
+      mesh.material=mat
+      for(const original of materials)original.dispose()
+      return
+    }
+  }
+  mesh.material=materials.map((original,index)=>{
+    const mat=make({
+      bevel:{value:index===0?1:0},labelMap:{value:original.bumpMap||original.map},
+      faceMap:{value:original.map}
+    })
     mat.map=original.map
     mat.bumpMap=original.bumpMap
     original.dispose()

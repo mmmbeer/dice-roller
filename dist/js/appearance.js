@@ -1,4 +1,4 @@
-import {DICE_MATERIALS} from './dice-materials.js?v=b8f511e7e34e'
+import {DICE_MATERIALS} from './dice-materials.js?v=e6e8b53e4749'
 import {trays,resolveTray,paint} from './trays.js?v=eceaaa9e26c1'
 const $=id=>document.getElementById(id)
 function swatch(el,m){

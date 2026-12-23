@@ -18,3 +18,4 @@ scripts/sound-sources.md
 .openai/
 node_modules/
 .DS_Store
+/build/

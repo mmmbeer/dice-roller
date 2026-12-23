@@ -279,3 +279,82 @@ noscript{padding:0 20px;text-align:center}
 #tray[data-pattern=orbit] #felt{background:radial-gradient(ellipse at center,#060410 0 12%,#44205670 23%,transparent 48%),var(--texture) center/cover,radial-gradient(ellipse,var(--center),var(--edge));background-blend-mode:normal,soft-light,normal}
 #tray[data-pattern=potion] #felt{background:var(--texture) center/cover,radial-gradient(ellipse at 40% 15%,#0e6479,transparent 62%),radial-gradient(ellipse at 60% 85%,#702372,var(--edge));background-blend-mode:soft-light,normal,normal}
 #tray[data-pattern=hazard] #seal{opacity:.17}
+
+/* Leave room for camera cutouts and home gestures in installed mode. */
+body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+#fullscreen:not(.expanded) .shrink,#fullscreen.expanded .expand{display:none}
+#tools:has(#fullscreen:not([hidden])) #shake{grid-column:auto;height:32px}
+#tools:has(#fullscreen:not([hidden])) #shake span{display:none}
+#tools:has(#fullscreen:not([hidden])) #shake svg{width:21px;height:21px}
+#tools:has(#shake[hidden]) #fullscreen{grid-column:1/-1;justify-self:center}
+#install{color:var(--trim);gap:4px}
+#install svg{width:16px;height:16px}
+#installDialog{max-width:min(92vw,410px);line-height:1.5}
+#installTitle{padding-right:28px;font-size:1.46rem}
+#offlineState{font-size:.9rem;color:#cdc2d9;border-top:1px solid var(--line);padding-top:14px;margin:18px 0 0}
+#offlineState.ready{color:#b4e5b7}
+#offlineState.ready:before{content:'✓ ';font-weight:bold}
+#installNow,#retryOffline,#offlineDetails{color:var(--gold);border:1px solid #efc17f70;background:#efc17f10;border-radius:9px;padding:9px 16px}
+#retryOffline,#offlineDetails{margin-top:12px}
+#installNow{background:var(--gold);color:#221526;font-weight:650;width:100%}
+@media(max-width:1180px){
+  .signature{inset-inline:0;justify-content:center;gap:20px;bottom:17px}
+  #tray{--foot:60px}
+}
+@media(max-width:650px){
+  .signature{flex-direction:column;gap:0}
+  .signature nav{gap:9px}
+  .signature :is(a,button){min-height:32px}
+  #tray{--foot:80px}
+}
+@media(max-width:370px){
+  .signature nav{font-size:.77rem;gap:6px}
+  .signature a span{display:none}
+}
+@media(max-height:610px) and (max-width:1180px){
+  .signature{bottom:12px;flex-direction:row;gap:14px}
+  .signature nav{font-size:.79rem;gap:8px}
+  .signature h1{font-size:.86rem}
+  #tray{--foot:49px}
+}
+@media(max-height:610px) and (max-width:570px){
+  .signature h1{display:none}
+}
+@media(max-height:450px) and (orientation:landscape){
+  body{min-height:0}
+  #rail{display:flex;gap:0;padding:1px 4px}
+  #choices{display:grid}
+  .choice .step{width:23px}
+  .step button{height:18px}
+  .add{flex-direction:column;gap:0;font-size:.84rem}
+  .add svg{width:24px}
+  #tools{padding:0;border:0;column-gap:0}
+  .icon,#tools:has(#fullscreen:not([hidden])) #shake{height:28px;width:32px}
+  .signature h1{display:none}
+  .signature{bottom:8px}
+  .signature :is(a,button){min-height:28px}
+  #tray{--foot:38px;--roll-size:60px}
+  #status{top:8px}
+  #formula{font-size:.86rem}
+  #picker{max-height:calc(100% - var(--foot) - var(--roll-size) - 10px)}
+  #picker [role=tablist]{margin-bottom:3px}
+  #picker [role=tab]{padding-block:4px;font-size:1rem}
+}
+
+#theme .sparkles{opacity:0;pointer-events:none}
+#theme svg{overflow:visible}
+@media(prefers-reduced-motion:no-preference){
+  #theme.glimmer:enabled[aria-expanded=false] svg{animation:theme-light 1.35s ease-in-out}
+  #theme.glimmer:enabled[aria-expanded=false] .sparkles{opacity:1}
+  #theme .sparkles path{transform-box:fill-box;transform-origin:center;opacity:0;filter:drop-shadow(0 0 2px #ffe395)}
+  #theme.glimmer .sparkles path{animation:twinkle .88s ease-in-out .18s}
+  #theme.glimmer .sparkles path+path{animation-delay:.48s}
+}
+@keyframes theme-light{
+  0%,100%{filter:drop-shadow(0 2px 3px #000a)}
+  48%{filter:brightness(1.55) drop-shadow(0 0 5px var(--trim))}
+}
+@keyframes twinkle{
+  0%,100%{opacity:0;transform:scale(.15) rotate(-20deg)}
+  42%{opacity:1;transform:scale(1.05) rotate(8deg)}
+}

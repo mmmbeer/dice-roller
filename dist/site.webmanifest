@@ -6,7 +6,8 @@
   "lang": "en",
   "start_url": "/",
   "scope": "/",
-  "display": "standalone",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
   "background_color": "#21162e",
   "theme_color": "#14101e",
   "icons": [

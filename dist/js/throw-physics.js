@@ -49,7 +49,7 @@ export function contain(body,radius,bounds,cameraZ,impact){
 }
 
 // Simulate only the visible throw. Later sensor reversals feed the same moving bodies.
-export function simulateThrow(box,bounds,push,render,dice,impact,faces){
+export function simulateThrow(box,bounds,push,render,dice,impact,faces,interiorStep){
   const guides=dice.map((die,i)=>guideTumble(die.body,faces[i].face,faces[i].depth))
   const started=performance.now()
   let previous=started,elapsed=0,remainder=0,lastPush=0,quiet=0
@@ -89,6 +89,7 @@ export function simulateThrow(box,bounds,push,render,dice,impact,faces){
           for(let i=0;i<dice.length;i++){
             guides[i].advance(elapsed-lastPush,1/120)
             contain(dice[i].body,radii[i],bounds,box.camera.position.z,impact)
+            interiorStep?.(dice[i],1/120)
           }
           // An apex, glancing impact or brief pause against the rim is not rest.
           const resting=dice.every((die,i)=>guides[i].finished&&
