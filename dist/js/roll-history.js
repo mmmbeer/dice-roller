@@ -1,4 +1,4 @@
-import {contributions,resultToken} from './results.js?v=c4b29986a875'
+import {contributions,resultToken} from './results.js?v=a271f6b2b160'
 const $=id=>document.getElementById(id)
 
 export function createHistory(){

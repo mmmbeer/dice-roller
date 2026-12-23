@@ -144,7 +144,7 @@ function rain(ctx,r,t){
 }
 
 export function drawNatural(ctx,item,t,accent,width,height){
-  const {x,y}=item.source
+  const {x,y}=item.faces[0].dieCenter
   const win=item.natural===20
   const r=Math.max(24,Math.min(108,item.faces[0].size*.48))
   const opacity=clamp(t*9)*clamp((1-t)*3)
@@ -164,24 +164,26 @@ export function drawNatural(ctx,item,t,accent,width,height){
   crown(ctx,r,t,win)
   if(item.label){
     const size=Math.min(22,Math.max(14,r*.32))
-    const left=Math.max(5*size-x,Math.min(width-x-5*size,0))
     const bottom=Math.min(height-y-25,r*1.38+size)
     const top=-r*1.45-size*1.6
     const offset=y+bottom>height-145&&y+top>90?top:bottom
-    ctx.translate(left,offset+(win?-1:1)*9*(ease(t*2)-.5))
+    ctx.translate(0,offset+(win?-1:1)*9*(ease(t*2)-.5))
     ctx.textAlign='center'
     ctx.textBaseline='middle'
     ctx.font='bold '+size+'px Georgia,serif'
     ctx.shadowColor='#090715'
     ctx.shadowBlur=8
     const label='NATURAL '+item.natural
+    // Fit the caption and diamonds symmetrically near either rail.
+    const end=ctx.measureText(label).width/2+13
+    const fit=Math.min(1,Math.max(0,Math.min(x,width-x)-4)/(end+4))
+    ctx.scale(fit,fit)
     ctx.lineWidth=4
     ctx.strokeStyle='#0c0919bb'
     ctx.strokeText(label,0,0)
     ctx.fillStyle=win?'#ffedb0':'#dbeaff'
     ctx.fillText(label,0,0)
     ctx.fillStyle=hue
-    const end=ctx.measureText(label).width/2+13
     for(const sign of [-1,1])diamond(ctx,end*sign,0,4,6)
   }
   ctx.restore()

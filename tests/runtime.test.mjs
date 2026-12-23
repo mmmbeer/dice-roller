@@ -5,7 +5,9 @@ import {DiceBox,THREE} from '../dist/vendor/dice-runtime.js'
 import {diceTheme,materialById} from '../dist/js/dice-materials.js'
 import {prepareBodies,syncDice,refreshMaterials} from '../dist/js/dice-pool.js'
 import {reuseWalls} from '../dist/js/tray-layout.js'
-import {landingFace,settleDice,groupTargets} from '../dist/js/dice-landing.js'
+import {faceStamp} from '../dist/js/face-light.js'
+import {drawNatural} from '../dist/js/naturals.js'
+import {faceUp,landingFace,settleDice,groupTargets} from '../dist/js/dice-landing.js'
 import {guideTumble} from '../dist/js/tumble.js'
 import {simulateThrow} from '../dist/js/throw-physics.js'
 import {generate,types} from '../dist/js/roll.js'
@@ -16,7 +18,7 @@ globalThis.document={
   querySelector:()=>({clientWidth:980,clientHeight:650}),
   createElement:()=>{
     const canvas={}
-    const context=new Proxy({canvas,measureText:()=>({width:100}),createRadialGradient:()=>({addColorStop(){}})},
+    const context=new Proxy({canvas,getImageData:()=>({data:[]}),measureText:()=>({width:100}),createRadialGradient:()=>({addColorStop(){}})},
       {get:(target,key)=>target[key]||(()=>{})})
     canvas.getContext=()=>context
     return canvas
@@ -113,14 +115,16 @@ test('Every drawn face is visible before rest and remains fixed through collisio
     const mesh=box.diceList[0]
     for(let value=sides===100?10:1;value<=sides;value+=sides===100?10:1){
       die.value=value
-      const {face}=landingFace(mesh,die,0)
-      const guide=guideTumble(mesh.body,face)
+      const {face,depth}=landingFace(mesh,die,0)
+      mesh.body.position.z=depth
+      const guide=guideTumble(mesh.body,face,depth)
       mesh.body.angularVelocity.set(23,-14,6)
       for(let i=1;i<=120;i++){
-        if(i===88)mesh.body.quaternion.set(0,1,0,0)
+        if(i===100)mesh.body.quaternion.set(0,1,0,0)
         guide.advance(i/120,1/120)
         mesh.quaternion.copy(mesh.body.quaternion)
-        if(i>=66)assertVisible(mesh,die)
+        if(i>=90)assert.ok(guide.finished)
+        if(guide.finished)assertVisible(mesh,die)
       }
     }
   }
@@ -140,8 +144,11 @@ test('Shake reversal, percentile pairing and spacing preserve the last visible f
   t.after(()=>delete globalThis.requestAnimationFrame)
   const signal={x:1,y:.25,z:.2,strength:1}
   const check=()=>meshes.forEach((mesh,i)=>assertVisible(mesh,dice[i]))
+  let stableFrames=0
   const flight=simulateThrow(box,bounds,signal,()=>{
-    if(count>=83)check()
+    const locked=meshes.every((mesh,i)=>mesh.quaternion.angleTo(faces[i].face)<1e-5)
+    stableFrames=locked?stableFrames+1:0
+    if(count>=142)check()
   },meshes,()=>{},faces)
   function run(){
     while(frame&&count++<400){
@@ -155,6 +162,7 @@ test('Shake reversal, percentile pairing and spacing preserve the last visible f
   run()
   await flight.done
   assert.ok(count>=90)
+  assert.ok(stableFrames>=4,'Faces must be stable before the tally')
   check()
   const targets=groupTargets(meshes,dice,bounds,faces)
   const spacing=settleDice(targets,check)
@@ -208,4 +216,97 @@ test('Particle tails stop requesting frames and remove the points after the fina
   assert.ok(draws>0&&draws<100)
   assert.equal(particles.system,null)
   assert.equal(box.scene.children.some(mesh=>mesh.isPoints),false)
+})
+
+
+test('A high throw retains spin until the die approaches the tray',async()=>{
+  const box=await makeBox()
+  const die={sides:8,value:3}
+  syncDice(box,[die],theme)
+  const mesh=box.diceList[0],body=mesh.body
+  const {face,depth}=landingFace(mesh,die,0)
+  const guide=guideTumble(body,face,depth)
+  body.position.z=depth+180
+  body.velocity.set(780,0,-500)
+  body.angularVelocity.set(20,-5,8)
+  for(let i=1;i<=72;i++)guide.advance(i/120,1/120)
+  assert.equal(guide.finished,false)
+  assert.equal(body.angularVelocity.x,20)
+  body.position.z=depth+45
+  guide.advance(.61,1/120)
+  body.position.z=depth+55
+  body.velocity.z=430
+  body.angularVelocity.set(17,6,4)
+  guide.advance(.66,1/120)
+  assert.equal(body.angularVelocity.x,17)
+  body.velocity.z=-440
+  for(let i=82;i<=192;i++)guide.advance(i/120,1/120)
+  assert.ok(guide.finished)
+  mesh.quaternion.copy(body.quaternion)
+  assertVisible(mesh,die)
+})
+
+test('Stronger throws take longer to brake and reach the result with very little spin',async()=>{
+  const box=await makeBox()
+  const die={sides:20,value:17}
+  syncDice(box,[die],theme)
+  const mesh=box.diceList[0],body=mesh.body
+  const {face,depth}=landingFace(mesh,die,0)
+  function duration(speed){
+    const guide=guideTumble(body,face,depth)
+    body.position.z=depth+15
+    body.quaternion.set(0,0,0,1)
+    body.velocity.set(speed*40,0,-200)
+    body.angularVelocity.set(speed,-5,8)
+    for(let i=1;i<=150;i++){
+      const lastSpeed=body.angularVelocity.length()
+      guide.advance(i/120,1/120)
+      if(guide.finished){
+        assert.ok(lastSpeed<.5,'Final angular speed was '+lastSpeed)
+        assert.equal(body.angularVelocity.length(),0)
+        return i
+      }
+    }
+    assert.fail('Die did not settle')
+  }
+  assert.ok(duration(36)>duration(10)+8)
+})
+
+test('Natural effects follow the projected d20 outline independently of its top face',async t=>{
+  const box=await makeBox()
+  syncDice(box,generate({20:2},false,()=>20).dice,theme)
+  t.after(()=>delete globalThis.devicePixelRatio)
+  const stage={left:7.25,top:104.5}
+  for(const [width,height,dpr] of [[980,500,1],[354,385.5,2],[560,260,1.25]]){
+    globalThis.devicePixelRatio=dpr
+    const rect={left:stage.left+18,top:stage.top+46,width,height}
+    const camera=new THREE.PerspectiveCamera(20,width/height,1,5000)
+    camera.position.z=Math.max(450,height)/(2*Math.tan(Math.PI/18))
+    camera.updateMatrixWorld()
+    for(const [i,value] of [1,20].entries()){
+      const die=box.diceList[i]
+      for(const edge of [-1,0,1]){
+        die.position.set(edge*(width/2-85),edge*50,0)
+        faceUp(die,20,value,edge*.17)
+        const face=faceStamp(die,20,value,camera,rect,stage)
+        const verts=die.geometry.attributes.position
+        const xs=[],ys=[]
+        for(let j=0;j<verts.count;j++){
+          const p=new THREE.Vector3().fromBufferAttribute(verts,j)
+          p.applyQuaternion(die.quaternion).add(die.position).project(camera)
+          xs.push(18+(1+p.x)*width/2)
+          ys.push(46+(1-p.y)*height/2)
+        }
+        const mid=a=>(Math.min(...a)+Math.max(...a))/2
+        const moves=[]
+        const ctx=new Proxy({
+          translate:(x,y)=>moves.push([x,y]),measureText:()=>({width:120}),
+          createRadialGradient:()=>({addColorStop(){}}),createLinearGradient:()=>({addColorStop(){}})
+        },{get:(o,k)=>o[k]??(()=>{})})
+        drawNatural(ctx,{natural:value,faces:[face],source:face,label:true},.45,'#fff',width+36,height+150)
+        assert.ok(Math.hypot(moves[0][0]-mid(xs),moves[0][1]-mid(ys))<1e-6)
+        assert.equal(moves.at(-1)[0],0,'caption stays horizontally centered')
+      }
+    }
+  }
 })

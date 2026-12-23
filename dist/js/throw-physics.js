@@ -1,4 +1,4 @@
-import {guideTumble} from './tumble.js?v=fb6dcd1ce113'
+import {guideTumble} from './tumble.js?v=87b4ea4be9ef'
 
 // Convert a phone impulse to a throw in Dice Box world units.
 export function impulse(push,bounds,random=Math.random){
@@ -50,9 +50,9 @@ export function contain(body,radius,bounds,cameraZ,impact){
 
 // Simulate only the visible throw. Later sensor reversals feed the same moving bodies.
 export function simulateThrow(box,bounds,push,render,dice,impact,faces){
-  const guides=dice.map((die,i)=>guideTumble(die.body,faces[i].face))
+  const guides=dice.map((die,i)=>guideTumble(die.body,faces[i].face,faces[i].depth))
   const started=performance.now()
-  let previous=started,elapsed=0,remainder=0,lastPush=0
+  let previous=started,elapsed=0,remainder=0,lastPush=0,quiet=0
   const radii=dice.map(d=>{
     if(!d.geometry.boundingSphere)d.geometry.computeBoundingSphere()
     return d.geometry.boundingSphere.radius
@@ -60,6 +60,7 @@ export function simulateThrow(box,bounds,push,render,dice,impact,faces){
   function kick(signal){
     if(elapsed>1.05)return
     lastPush=elapsed
+    quiet=0
     const base=Math.random()*2*Math.PI
     for(const [i,die] of dice.entries()){
       guides[i].reset()
@@ -89,14 +90,18 @@ export function simulateThrow(box,bounds,push,render,dice,impact,faces){
             guides[i].advance(elapsed-lastPush,1/120)
             contain(dice[i].body,radii[i],bounds,box.camera.position.z,impact)
           }
+          // An apex, glancing impact or brief pause against the rim is not rest.
+          const resting=dice.every((die,i)=>guides[i].finished&&
+            die.body.velocity.lengthSquared()<32*32&&Math.abs(die.body.position.z-faces[i].depth)<1.5)
+          quiet=resting?quiet+1/120:0
         }
         for(const die of dice){
           die.position.copy(die.body.position)
           die.quaternion.copy(die.body.quaternion)
         }
         render(now)
-        const settled=elapsed-lastPush>.85&&dice.every(d=>d.body.velocity.length()<45&&d.body.angularVelocity.length()<2.2)
-        if(settled||elapsed-lastPush>2.35||(now-started>4500&&elapsed-lastPush>.55))resolve()
+        const timedOut=elapsed-lastPush>2.6||now-started>4500
+        if(quiet>=.075||(timedOut&&guides.every(guide=>guide.finished)))resolve()
         else requestAnimationFrame(tick)
       }catch(e){reject(e)}
     }

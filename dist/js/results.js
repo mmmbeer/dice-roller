@@ -1,5 +1,5 @@
 import {icon} from './ornament.js?v=aa8408b60a2d'
-import {natural} from './naturals.js?v=320452493a6e'
+import {natural} from './naturals.js?v=9e79175408d4'
 
 // Both the live tally and the final breakdown use one token per logical die.
 export function contributions(result){

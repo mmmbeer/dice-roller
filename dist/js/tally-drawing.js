@@ -1,4 +1,4 @@
-import {gold,blue} from './naturals.js?v=320452493a6e'
+import {gold,blue} from './naturals.js?v=9e79175408d4'
 const clamp=x=>Math.max(0,Math.min(1,x))
 function spark(ctx,shape,x,y,r,angle){
   ctx.save()

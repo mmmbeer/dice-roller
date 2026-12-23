@@ -40,7 +40,8 @@ export function syncDice(box,dice,theme){
     const die=box.diceList.at(-1)
     groupSurfaces(die.geometry)
     die.position.copy(die.body.position)
-    die.body.sleepTimeLimit=.35
+    die.body.sleepSpeedLimit=30
+    die.body.sleepTimeLimit=.22
     applyFinish(die,theme)
   }
   for(const unused of available.values()){

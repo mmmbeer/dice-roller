@@ -1,12 +1,12 @@
 import {motionResolution} from './motion-resolution.js?v=f324dfc476c2'
 import {DiceBox} from '../vendor/dice-box.js?v=9f6a89edb441'
 import {diceTheme,materialById} from './dice-materials.js?v=b8f511e7e34e'
-import {dieControls} from './die-controls.js?v=edc2d3dd94de'
-import {faceStamp} from './face-light.js?v=7eae8cb41dee'
-import {simulateThrow} from './throw-physics.js?v=1eaeac8dbcef'
-import {syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=4df3368755c7'
+import {dieControls} from './die-controls.js?v=aa5edc790b48'
+import {faceStamp} from './face-light.js?v=2b5168e7cfff'
+import {simulateThrow} from './throw-physics.js?v=0f00a6def41b'
+import {syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=0e68e575ce60'
 import {layout,switchArea,gridPosition,reuseWalls} from './tray-layout.js?v=a1e97983120d'
-import {faceUp,landingFace,groupTargets,individualTarget,settleDice} from './dice-landing.js?v=9fa615df0aeb'
+import {faceUp,landingFace,groupTargets,individualTarget,settleDice} from './dice-landing.js?v=cae4c4478c90'
 
 const reduced=globalThis.matchMedia?.('(prefers-reduced-motion:reduce)')
 
@@ -101,7 +101,9 @@ export function createDiceTray(container,theme,select){
   }
   function stamps(targets){
     try{
-      const rect=container.getBoundingClientRect(),area=stage.getBoundingClientRect()
+      const rect=container.getBoundingClientRect(),tray=stage.getBoundingClientRect()
+      // The absolute tally canvas starts inside the tray border.
+      const area={left:tray.left+stage.clientLeft,top:tray.top+stage.clientTop}
       const faces=targets.map(({d},i)=>{
         const {sides,value}=current.dice[current.change?.mesh??i]
         return faceStamp(d,sides,value,box.camera,rect,area)
