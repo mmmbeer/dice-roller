@@ -1,5 +1,5 @@
-import {responds,settles,launch,land,advanceResponse} from './finish-motion.js?v=a3338f3f8247'
-import {DICE_MATERIALS} from './dice-materials.js?v=67369d69ef53'
+import {responds,settles,launch,land,advanceResponse} from './finish-motion.js?v=72d40320b98d'
+import {DICE_MATERIALS} from './dice-materials.js?v=b040e751189d'
 import {createRadiance,advanceRadiance,energize} from './radiance.js?v=0e51adc4ccb8'
 
 export const isLiquid=id=>id==='liquid-magic'||id==='brewer'

@@ -9,7 +9,7 @@ export const workshopFunctions=`
 uniform vec4 contactState; // contact or gaze xy, seconds since hit, impulse
 uniform vec4 landingState; // seconds since landing, critical sign, drive angle, speed
 #endif
-#if defined(FROSTBITE) || defined(KINTSUGI)
+#if defined(FROSTBITE) || defined(KINTSUGI) || defined(TURQUOISE)
 // Distance between the two closest sites gives fine, branching fault lines.
 vec2 cracks(vec2 p){
   vec2 tile=floor(p),f=fract(p);
@@ -27,7 +27,7 @@ vec2 cracks(vec2 p){
 #endif
 #ifdef CLOCKWORK
 // The pitch radius and tooth count scale together. Use opposite angles for
-// mating wheels. The recessed spokes reveal the movement below the dial.
+// mating wheels. The recessed spokes reveal the movement below the gears.
 vec3 gear(vec3 under,vec2 offset,float radius,float teeth,float rot,float glow){
   vec2 q=offset/radius;
   float d=length(q);
@@ -112,12 +112,12 @@ export const workshopShader=`
   color=gear(color,p-vec2(-.225,.096),.36,18.,drive,win);
   color=gear(color,p-vec2(.375,.096),.24,12.,-drive*1.5+.2618,win);
   color=gear(color,p-vec2(-.225,-.484),.22,11.,-drive*18./11.+.4284,win);
-  float ticks=strip(sin(angle*24.),.24)*strip(r-.657,.052);
-  color+=vec3(1.,.75,.32)*(ticks+strip(r-.716,.021));
   float spark=strip(fract(angle*2.55+.11)-.5,.074)*strip(r-.19-.57*fract(age*2.2),.157);
   color+=vec3(1.8,.98,.25)*spark*loss;
   color+=edge*(vec3(.63,.36,.074)+.41*shine)+.085*shine;
-  ink=mix(vec3(.043,.014,.006),vec3(1.,.98,.83),digit);
+  // Keep moving specular highlights away from the result.
+  color*=mix(.32,.96,smoothstep(.14,.5,max(abs(screen.x),abs(screen.y)*1.22)));
+  ink=mix(vec3(.013,.006,.002),vec3(1.,.99,.94),digit);
 #elif defined(FROSTBITE)
   vec3 ray=refract(normalize(incident),axis,.74);
   vec3 p=pos+ray*.21;

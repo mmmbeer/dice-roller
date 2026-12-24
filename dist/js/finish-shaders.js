@@ -1,7 +1,7 @@
 import {carvingFunctions} from './artisan-finishes.js?v=7524fd9880e2'
-import {workshopFunctions} from './workshop-finishes.js?v=73e2c46336f1'
+import {workshopFunctions} from './workshop-finishes.js?v=ada0331c4e61'
 import {spectrumShader} from './prism.js?v=6f90f7925fc9'
-import {specialShader} from './special-finishes.js?v=81cfd431a057'
+import {specialShader} from './special-finishes.js?v=52794f461492'
 import {coreShader,starsShader} from './core-light.js?v=fc74a38ac989'
 
 export const vertexShader=`
@@ -167,7 +167,7 @@ void main(){
     float emboss=texture2D(labelMap,st).r;
   #endif
   float engraving=(1.-emboss)*(1.-bevel);
-  float mask=smoothstep(.18,.72,engraving);
+  float mask=smoothstep(.12,.65,engraving);
   vec2 q=pos.xy+pos.z*vec2(.32,-.61);
 #ifdef JEWEL
   // Refract into the die, then find where that ray exits the convex hull.
@@ -199,7 +199,7 @@ void main(){
   color+=vec3(1.,.67,.15)*smoothstep(.44,.70,fleck)*.8;
   alpha=clamp(.53+.15*depth+caustic*.25+bevel*.29+rim*.25,.62,.98);
   float digit=smoothstep(.24,.73,printed.g);
-  vec3 gold=vec3(1.,.86,.50)+vec3(.04,.12,.23)*strip(st.y-.53,.13);
+  vec3 gold=vec3(1.,.93,.69)+vec3(.04,.12,.23)*strip(st.y-.53,.13);
   vec3 ink=mix(vec3(.10,.044,.017),gold,digit);
 #elif defined(SPECIAL)
 ${specialShader}
@@ -235,8 +235,8 @@ ${coreShader}
     // Leave headroom for glints and pick out the engraving on dark facets.
     vec3 excess=max(metal-.81,vec3(0.));
     metal=metal-excess+excess/(1.+6.*excess);
-    float outline=smoothstep(.42,.85,printed.g)*(1.-smoothstep(.17,.47,metal.g));
-    vec3 ink=mix(vec3(.073,.044,.052),lip*.88,outline);
+    float outline=smoothstep(.42,.80,printed.g);
+    vec3 ink=mix(vec3(.073,.044,.052),vec3(1.,.978,.91),outline);
   #endif
   float sweep=dot(viewPos,vec3(.83,.56,0.))+.42*refl.x-.25*refl.y;
   float flare=strip(sweep+.34,.15)+strip(sweep-.62,.095);
@@ -254,11 +254,12 @@ ${coreShader}
   #ifdef PATINA
     vec3 mottled=printed;
     color=mix(color,mottled*.74+mirror*.31,.56);
-    vec3 ink=vec3(.99,.94,.74);
+    vec3 ink=mix(vec3(.008,.024,.028),vec3(1.,.98,.84),smoothstep(.4,.78,printed.g));
   #else
-    vec3 ink=vec3(.079,.051,.063);
+    vec3 ink=mix(vec3(.045,.026,.033),vec3(1.,.988,.966),smoothstep(.42,.80,printed.g));
   #endif
 #endif
-  color=mix(color,ink,mask);
+  // Limit bright flares before blending the antialiased number and keyline.
+  color=mix(clamp(color,0.,1.),ink,mask);
   gl_FragColor=vec4(color,mix(alpha,1.,mask));
 }`

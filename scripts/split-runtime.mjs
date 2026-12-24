@@ -3,11 +3,13 @@
 import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 
+import {strengthenLabels} from './label-contrast.mjs'
 const source=readFileSync(0,'utf8')
 if(createHash('sha256').update(source).digest('hex')!=='a8b12f6f2c187ee45635c628eddfa3d0ec1fb44a23453798cdfaf32b6792fe29'){
   throw Error('Expected the original dice-runtime.js from 6699f78 on stdin')
 }
 function write(name,content){
+  if(name==='dice-box')content=strengthenLabels(content)
   const file=new URL('../dist/vendor/'+name+'.js',import.meta.url)
   writeFileSync(file,content.trim()+'\n')
 }

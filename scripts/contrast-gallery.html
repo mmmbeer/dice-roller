@@ -1,0 +1,72 @@
+<!doctype html>
+<meta charset="utf-8">
+<base href="../dist/">
+<title>Dice contrast review</title>
+<style>
+  body{margin:0;background:#100e18;color:#ffedd0;font:13px system-ui}
+  #diceCanvas{width:222px;height:120px;position:absolute;left:-500px}
+  #gallery{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;max-width:1332px}
+  figure{margin:0;text-align:center;background:#211c2e}
+  canvas{display:block;width:100%}
+  figcaption{padding-bottom:4px}
+  #report{margin:0;padding:6px 12px}
+</style>
+<div id="diceCanvas"></div><p id="report">Loading finishes…</p><div id="gallery"></div>
+<script type="module">
+import {DiceBox} from './vendor/dice-runtime.js'
+import {DICE_MATERIALS,diceTheme} from './js/dice-materials.js'
+import {syncDice,refreshMaterials,limitFaceTextures} from './js/dice-pool.js'
+import {faceUp} from './js/dice-landing.js'
+import {reuseWalls} from './js/tray-layout.js'
+import {responds,advanceResponse} from './js/finish-motion.js'
+import {createRadiance,advanceRadiance} from './js/radiance.js'
+import {paint,resolveTray} from './js/trays.js'
+const report=document.querySelector('#report'),gallery=document.querySelector('#gallery')
+const theme=DICE_MATERIALS[0]
+const box=new DiceBox('#diceCanvas',{
+  baseScale:60,shadows:true,sounds:false,light_intensity:.91,
+  theme_customColorset:diceTheme(theme),theme_colorset:'custom',
+  theme_texture:theme.texture,theme_material:theme.surface,
+  assetPath:new URL('./assets/dice/',document.baseURI).href
+})
+box.resizeWorld=()=>{}
+reuseWalls(box)
+limitFaceTextures(box.DiceFactory)
+
+async function review(){
+  await box.initialize()
+  box.renderer.setPixelRatio(1)
+  box.setDimensions({x:138,y:75})
+  const dice=[{sides:20,value:20},{sides:6,value:6}]
+  syncDice(box,dice,theme)
+  box.diceList.forEach((die,i)=>{
+    die.position.set(129*(i-.5),0,0)
+    faceUp(die,dice[i].sides,dice[i].value,.09)
+  })
+  for(const m of DICE_MATERIALS){
+    await new Promise(resolve=>requestAnimationFrame(resolve))
+    if(m!==theme)await refreshMaterials(box,m)
+    for(const die of box.diceList){
+      delete die.userData.response
+      const glow=die.userData.radiance=createRadiance(17)
+      advanceRadiance(glow,m.id,.41,true)
+      if(responds(m.id))advanceResponse(die,m.id,.41,true,false)
+      if(m.id==='brewer'||m.id==='liquid-magic')die.userData.potion={phase:.25,slope:.27,foam:.35}
+    }
+    box.renderer.render(box.scene,box.camera)
+    if(box.renderer.info.programs.some(p=>p.diagnostics?.runnable===false))throw Error('Shader failed for '+m.name)
+    const card=document.createElement('figure'),label=document.createElement('figcaption')
+    const canvas=document.createElement('canvas')
+    canvas.width=222
+    canvas.height=120
+    canvas.getContext('2d').drawImage(box.renderer.domElement,0,0,222,120)
+    paint(canvas,resolveTray('match',m.id))
+    canvas.style.background='radial-gradient(var(--center),var(--edge))'
+    label.textContent=m.name
+    card.append(canvas,label)
+    gallery.append(card)
+    report.textContent=gallery.children.length+' of '+DICE_MATERIALS.length+' finishes rendered'
+  }
+}
+review().catch(e=>report.textContent=e.message)
+</script>

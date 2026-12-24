@@ -79,10 +79,10 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="tray.c8bd037bb63a.css">
+<link rel="stylesheet" href="tray.b2fa60529486.css">
 <link rel="modulepreload" href="vendor/three.js?v=16c0398441ea">
 <link rel="modulepreload" href="vendor/cannon.js?v=6d1a8710cf12">
-<script type="module" src="js/app.js?v=931beba27868"></script>
+<script type="module" src="js/app.js?v=d1fd68a58e9e"></script>
 </head>
 <body>
 <noscript><p>Adventurer’s Dice is a free 3D dice roller for D&amp;D and tabletop RPGs. Enable JavaScript to roll dice or visit <a href="https://dndadventurerslog.com/">Adventurer’s Log</a> for more tools.</p></noscript>
@@ -178,13 +178,30 @@
       </div>
     </div>
     <div id="picker" role="dialog" aria-label="Appearance" hidden>
-      <div role="tablist" aria-label="Theme options">
-        <button id="diceTab" role="tab" aria-controls="themes">Dice</button>
-        <button id="trayTab" role="tab" aria-controls="surfaces">Tray</button>
+      <div class="picker-head">
+        <div role="tablist" aria-label="Theme options">
+          <button id="diceTab" role="tab" aria-controls="themes">Dice</button>
+          <button id="trayTab" role="tab" aria-controls="surfaces">Tray</button>
+        </div>
+        <button id="favorites" aria-pressed="false">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 3.1 6.4 7.1 1-5.1 5 1.2 7-6.3-3.3-6.3 3.3 1.2-7-5.1-5 7.1-1Z"/></svg>
+          Favorites <span id="favoriteCount">0</span>
+        </button>
+        <button class="close" aria-label="Close">×</button>
       </div>
-      <button class="close" aria-label="Close">×</button>
+      <div class="theme-filters">
+        <label>
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input id="themeSearch" type="search" aria-label="Search themes" placeholder="Search dice" autocomplete="off" maxlength="80">
+        </label>
+        <select id="themeCategory" aria-label="Category"><option value="">All categories</option></select>
+      </div>
       <div id="themes" role="tabpanel" aria-labelledby="diceTab"></div>
       <div id="surfaces" role="tabpanel" aria-labelledby="trayTab" hidden></div>
+      <div id="themeEmpty" hidden>
+        <p></p><button id="resetThemes">Show all dice</button>
+      </div>
+      <div class="picker-foot"><span id="themeCurrent"></span><span id="themeCount" role="status"></span></div>
     </div>
     <div id="motionNotice" role="status"></div>
   </section>
@@ -216,7 +233,7 @@
   <button class="close" aria-label="Close">×</button>
   <p>Adventurer’s Dice is a free 3D dice roller for D&amp;D and other tabletop RPGs. You can roll without an account.</p>
   <h3>Choose your dice</h3>
-  <p>Tap a d4, d6, d8, d10, d12, d20 or d100 to add it. Use the arrows or type a count. Each visit starts with a random dice theme and matching tray. Select <strong>Themes</strong> to the left of Roll to change either one.</p>
+  <p>Tap a d4, d6, d8, d10, d12, d20 or d100 to add it. Use the arrows or type a count. Each visit starts with a random dice theme and matching tray. Select <strong>Themes</strong> to browse categories or search. Tap the star beside a finish to save it in this browser. Select <strong>Favorites</strong> to see your saved dice.</p>
   <h3>Roll or reroll</h3>
   <p>Choose <strong>Roll</strong> or press the space bar. Shake to roll is on by default on supported phones. Allow motion access if prompted, or tap <strong>Shake</strong> to turn it off. Tap or flick one die to reroll it while the others stay put. Select the total to review your last 20 rolls in this session. Expand a roll to see each die and the subtotals. <strong>Load dice</strong> restores the dice counts without rolling.</p>
   <h3>Play offline</h3>

@@ -122,13 +122,13 @@ test('Special finishes keep their engravings and light settings on every shape',
     for(const side of types){
       const mesh=create(side),original=mesh.material
       applyFinish(mesh,m)
-      assert.equal(!!mesh.getObjectByName('core-light'),!['leather','leopard','kintsugi','damascus-steel','mother-of-pearl','malachite','tigers-eye','stained-glass','carbon-fiber','petrified-wood','sandstone','celtic','hammered-metal'].includes(id))
+      assert.equal(!!mesh.getObjectByName('core-light'),!['leather','leopard','kintsugi','damascus-steel','mother-of-pearl','malachite','tigers-eye','stained-glass','carbon-fiber','petrified-wood','sandstone','celtic','hammered-metal','wicker','cardboard','silk','candy','porcelain','jade','turquoise'].includes(id))
       for(const {materialIndex:i} of mesh.geometry.groups){
         const mat=mesh.material[i]
         assert.equal(mat.defines.SPECIAL,1)
         assert.equal(mat.defines[id.toUpperCase().replaceAll('-','_')],1)
         assert.equal(mat.defines.FACE_COUNT,side===100?10:side)
-        assert.equal(mat.transparent,['necromancy','liquid-magic','cloud','brewer','dragons-eye','frostbite','sakura','phoenix','ocean-depths','dragon-hoard','stained-glass','ooze','noxious'].includes(id))
+        assert.equal(mat.transparent,['necromancy','liquid-magic','cloud','brewer','dragons-eye','frostbite','sakura','phoenix','ocean-depths','dragon-hoard','stained-glass','ooze','noxious','spectral','soul-trap','jade'].includes(id))
         assert.equal(mat.uniforms.bevel.value,i?0:1)
         if(i)assert.equal(mat.uniforms.labelMap.value.image,original[i].bumpMap.image)
       }

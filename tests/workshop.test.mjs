@@ -6,7 +6,7 @@ import {lightUniforms} from '../dist/js/interior-lights.js'
 import {THREE} from '../dist/vendor/dice-runtime.js'
 
 test('A single reroll updates the right d20 and resets its critical reaction',()=>{
-  for(const id of ['dragons-eye','clockwork','frostbite','arcane-runes','mimic','blood-moon','phoenix','ooze','noxious','hell']){
+  for(const id of ['dragons-eye','clockwork','frostbite','arcane-runes','mimic','blood-moon','phoenix','ooze','noxious','hell','soul-trap']){
     const run=idleHarness(interiorMotion,{id,count:2})
     try{
       const {box,motion}=run
@@ -76,8 +76,8 @@ test('Blood Moon shares one heartbeat with the tray and rests at baseline',()=>{
   }finally{run.restore()}
 })
 
-test('The four moving finishes keep reduced motion still and cancel hidden frames',()=>{
-  for(const id of ['ooze','noxious','hell','holographic-foil']){
+test('Moving finishes keep reduced motion still and cancel hidden frames',()=>{
+  for(const id of ['ooze','noxious','hell','soul-trap','holographic-foil']){
     const run=idleHarness(interiorMotion,{id})
     try{
       run.advance(270)

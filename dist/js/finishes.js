@@ -1,14 +1,14 @@
-import {responds} from './finish-motion.js?v=a3338f3f8247'
+import {responds} from './finish-motion.js?v=72d40320b98d'
 import {constellation,lightUniforms} from './interior-lights.js?v=9d8f820ecd57'
 import {addEdgeDistances} from './edge-distances.js?v=9e82e6670b31'
 import {faceLayers} from './face-layers.js?v=b801454d8907'
-import {vertexShader,fragmentShader} from './finish-shaders.js?v=63b3a3fa98e4'
+import {vertexShader,fragmentShader} from './finish-shaders.js?v=e118e59f6f79'
 import {setLightPool} from './tray-lights.js?v=fc26e94b4d1d'
 import {THREE as T} from '../vendor/three.js?v=16c0398441ea'
 
 const translucent=new Set([
   'stormglass','starfield','necromancy','liquid-magic','brewer','cloud','dragons-eye',
-  'frostbite','sakura','phoenix','ocean-depths','dragon-hoard','stained-glass','ooze','noxious'
+  'frostbite','sakura','phoenix','ocean-depths','dragon-hoard','stained-glass','ooze','noxious','spectral','soul-trap','jade'
 ])
 // Use the numbered faces to measure distances in units of the bounding radius.
 const shapes=new WeakMap()

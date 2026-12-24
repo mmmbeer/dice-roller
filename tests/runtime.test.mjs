@@ -366,3 +366,18 @@ for(const id of ['quicksilver','phoenix','ooze'])test(id+' responds to actual tr
   assert.ok(state.x>0&&state.y<0)
   land(die,{sides:20,value:20})
 })
+
+test('Color and engraving maps agree on bold digits and scaled round outlines',async()=>{
+  const box=await makeBox()
+  for(const side of types){
+    const die=box.DiceFactory.create('d'+side,box.colorData)
+    const face=die.material.at(-1)
+    const color=face.map.image.getContext('2d')
+    const mask=face.bumpMap.image.getContext('2d')
+    assert.match(color.font,/^bold /)
+    assert.equal(color.font,mask.font)
+    assert.equal(color.lineWidth,mask.lineWidth)
+    assert.ok(color.lineWidth>=8)
+    assert.equal(color.lineJoin,'round')
+  }
+})

@@ -4,7 +4,7 @@ import {count,generate,notation,types} from '../dist/js/roll.js'
 import {DICE_MATERIALS,openingMaterial} from '../dist/js/dice-materials.js'
 import {existsSync} from 'node:fs'
 test('Every theme preview is present',()=>{
- assert.equal(DICE_MATERIALS.length,66)
+ assert.equal(DICE_MATERIALS.length,75)
  for(const m of DICE_MATERIALS)if(m.previewAsset)assert.ok(existsSync('dist/assets/dice/textures/'+m.previewAsset))
 })
 test('Counts and notation',()=>{
