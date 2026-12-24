@@ -1,7 +1,7 @@
 import {carvingFunctions} from './artisan-finishes.js?v=7524fd9880e2'
 import {workshopFunctions} from './workshop-finishes.js?v=ada0331c4e61'
 import {spectrumShader} from './prism.js?v=6f90f7925fc9'
-import {specialShader} from './special-finishes.js?v=52794f461492'
+import {specialShader} from './special-finishes.js?v=932665572b53'
 import {coreShader,starsShader} from './core-light.js?v=fc74a38ac989'
 
 export const vertexShader=`
@@ -192,11 +192,25 @@ void main(){
   float facet=abs(dot(back,normalize(vec3(.53,.8,-.25))));
   float caustic=strip(vein-.68,.053)*.24+seam*.37+fleck*.64;
   float transmission=exp(-.98*depth);
+  #ifdef AMBER
+  // Sample inclusions partway down the refracted ray so they shift against
+  // the back facets when the die turns. Longer paths absorb more blue.
+  vec3 middle=pos+ray*depth*.43;
+  vec2 resin=middle.xy+middle.z*vec2(-.67,.41);
+  float flow=noise(resin*vec2(2.4,5.1)+.55*noise(resin*4.));
+  float flakes=noise(resin*34.+flow);
+  vec3 honey=mix(vec3(.56,.095,.007),tint,smoothstep(.2,.84,flow+.36*transmission));
+  color=honey*(.59+.43*facet+.61*transmission+.14*N.y);
+  color*=1.-.67*smoothstep(.76,.9,flakes);
+  color+=vec3(1.,.67,.14)*(caustic+.4*rim+.19*strip(flow-.55,.046)+.55*strip(flakes-.18,.11));
+  color+=shine*(.19+.36*rim)+bevel*(vec3(.54,.32,.08)+.3*shine);
+  #else
   vec3 glow=mix(tint,vec3(.82,1.,1.),.31);
   color=tint*(.085+transmission*.54+facet*.30+vein*.14+.15*N.y)
        +glow*(caustic+rim*.6)+shine*(.12+rim*.36)
        +bevel*(vec3(.17)+glow*.33+shine*.29);
   color+=vec3(1.,.67,.15)*smoothstep(.44,.70,fleck)*.8;
+  #endif
   alpha=clamp(.53+.15*depth+caustic*.25+bevel*.29+rim*.25,.62,.98);
   float digit=smoothstep(.24,.73,printed.g);
   vec3 gold=vec3(1.,.93,.69)+vec3(.04,.12,.23)*strip(st.y-.53,.13);

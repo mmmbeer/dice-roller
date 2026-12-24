@@ -1,11 +1,22 @@
+import {plastics} from './plastic.js?v=e5c93868c462'
+
+const PLASTICS = plastics.map(({id,name,color})=>{
+  const [r,g,b]=color.slice(1).match(/../g).map(hex=>{
+    const c=parseInt(hex,16)/255
+    return c<=.04045?c/12.92:((c+.055)/1.055)**2.4
+  })
+  const ink=.2126*r+.7152*g+.0722*b>.18?'#000000':'#ffffff'
+  return solid(id,name,color,ink,'Solid '+name.toLowerCase()+' plastic')
+})
+
 const SOLIDS = [
-  solid("amber", "Amber", "#d99a35", "#1c1006", "Warm golden resin"),
+  jewel("amber", "Amber", "#ff9e12", "Honey amber gemstone with suspended flecks and ribbons of resin"),
   solid("crimson", "Crimson", "#b83246", "#fff4f4", "Deep red lacquer"),
   jewel("sapphire", "Sapphire", "#1053ed", "Deep blue crystal"),
   jewel("emerald", "Emerald", "#06c383", "Translucent green crystal"),
   jewel("ruby", "Ruby", "#e40e46", "Translucent red crystal"),
   jewel("amethyst", "Amethyst", "#a358fa", "Translucent violet crystal"),
-  solid("obsidian", "Obsidian", "#202733", "#ffffff", "Polished near-black"),
+  special("obsidian", "Obsidian", "#16141f", "Black volcanic glass with curved fractures and mirror highlights", "glass", null, null),
   solid("ivory", "Ivory", "#e4d8ba", "#160f06", "Aged pale ivory"),
   solid("rose", "Rose Quartz", "#c9788f", "#200d19", "Muted crystalline pink")
 ];
@@ -35,6 +46,11 @@ const TEXTURES = [
 // These finishes generate the pattern in the shader. Keep the factory
 // textures plain so the engraving mask contains only the numbers.
 const SPECIAL = [
+  special("coral", "Coral", "#ff6b59", "Salmon coral with fluted pores and pale rims", "none", null, null),
+  special("granite", "Granite", "#b6aba4", "Speckled quartz, pink feldspar and dark mica", "none", null, null),
+  special("polished-marble", "Polished Marble", "#f5f1e9", "Glossy white marble with smoky gray veins and threads of gold", "glass", null, null),
+  special("lava", "Lava", "#ff510a", "Flowing orange lava with rafts of cooling basalt", "metal", "embers", "#ff4b08"),
+  special("neon-light", "Neon Light", "#ff1497", "Glowing pink neon tubes and ice blue numbers on midnight glass", "glass", null, "#ff139d"),
   special("electronics", "Electronics", "#097087", "Electric pulses racing along copper circuits", "metal", "lightning", "#19ceff"),
   special("necromancy", "Necromancy", "#37204e", "Ghost lights drifting through violet glass", "glass", "spirits", "#39efaf"),
   special("black-hole", "Black Hole", "#141325", "Streams of light orbiting a dark center", "glass", "comet", "#a856fb"),
@@ -91,7 +107,7 @@ function special(id,name,color,description,surface,effect,light) {
   return Object.freeze({...solid(id,name,color,"#fff8dd",description),kind:"special",surface,effect,light})
 }
 
-export const DICE_MATERIALS = Object.freeze([...SOLIDS, ...METALS, ...TEXTURES, ...SPECIAL]);
+export const DICE_MATERIALS = Object.freeze([...SOLIDS, ...METALS, ...TEXTURES, ...SPECIAL, ...PLASTICS]);
 
 // Only the appearance changes on load. Roll outcomes use their own source.
 export function openingMaterial(previousId, random = Math.random) {

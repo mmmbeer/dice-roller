@@ -7,7 +7,7 @@ import {trays} from '../dist/js/trays.js'
 test('Every finish and tray is available exactly once in the picker',()=>{
   for(const isTray of [true,false]){
     const groups=themeGroups(isTray)
-    assert.equal(groups.length,9)
+    assert.equal(groups.length,10)
     const ids=groups.flatMap(g=>g.entries.map(e=>e.item.id))
     assert.deepEqual(ids.sort(),(isTray?trays:DICE_MATERIALS).map(m=>m.id).sort())
     assert.equal(new Set(ids).size,ids.length)
@@ -64,4 +64,26 @@ test('Printed digits have contrasting keylines and solid dice have readable base
     assert.ok(contrast(foreground,outline)>=12,m.name)
     if(m.kind==='solid')assert.ok(contrast(foreground,background)>=4.5,m.name)
   }
+})
+
+test('Plastic dice use plain factory colors with matching mats',()=>{
+  const group=themeGroups(false).find(g=>g.name==='Plastic')
+  const colors=new Set()
+  for(const {item:m} of group.entries){
+    assert.equal(m.kind,'solid')
+    assert.equal(m.surface,'plastic')
+    assert.equal(m.texture,'none')
+    assert.equal(m.effect,null)
+    assert.equal(trays.find(t=>t.id===m.id).pattern,'plain')
+    colors.add(m.color)
+  }
+  assert.equal(colors.size,16)
+})
+
+test('Original gemstone and volcanic glass IDs still resolve in favorites',()=>{
+  const gems=themeGroups(false).find(g=>g.name==='Gems & stone')
+  const byId=id=>gems.entries.find(e=>e.item.id===id).item
+  assert.equal(byId('amber').kind,'gem')
+  assert.equal(byId('obsidian').kind,'special')
+  assert.equal(byId('obsidian').surface,'glass')
 })

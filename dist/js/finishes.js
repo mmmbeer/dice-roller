@@ -2,7 +2,7 @@ import {responds} from './finish-motion.js?v=72d40320b98d'
 import {constellation,lightUniforms} from './interior-lights.js?v=9d8f820ecd57'
 import {addEdgeDistances} from './edge-distances.js?v=9e82e6670b31'
 import {faceLayers} from './face-layers.js?v=b801454d8907'
-import {vertexShader,fragmentShader} from './finish-shaders.js?v=e118e59f6f79'
+import {vertexShader,fragmentShader} from './finish-shaders.js?v=f9a70d4d0f07'
 import {setLightPool} from './tray-lights.js?v=fc26e94b4d1d'
 import {THREE as T} from '../vendor/three.js?v=16c0398441ea'
 
@@ -46,6 +46,7 @@ export function applyFinish(mesh,theme,layered=false,batchLights=false){
   if(theme.id==='starfield')defines.STARFIELD=1
   if(theme.id==='stormglass')defines.STORM=1
   if(jewel)defines.JEWEL=1
+  if(theme.id==='amber')defines.AMBER=1
   if(theme.id==='verdigris')defines.PATINA=1
   if(theme.finish==='polished'||theme.finish==='rust')defines.POLISHED=1
   if(theme.finish==='rust')defines.RUST=1

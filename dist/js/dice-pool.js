@@ -1,6 +1,6 @@
 import {setLightPool} from './tray-lights.js?v=fc26e94b4d1d'
-import {applyFinish} from './finishes.js?v=2e7294ea3154'
-import {diceTheme} from './dice-materials.js?v=b040e751189d'
+import {applyFinish} from './finishes.js?v=d93016bd23ac'
+import {diceTheme} from './dice-materials.js?v=a6eb25fea03b'
 
 // The vendor presets repeat every numbered label to support face swapping.
 // This roller rotates the geometry instead. Bound texture creation to the

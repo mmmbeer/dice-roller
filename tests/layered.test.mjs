@@ -255,7 +255,7 @@ test('A single instanced light mesh tracks changing finishes, held dice and empt
     i++
   }
   for(const id of ['cloud','druid','rainbow','brewer','leopard','opal','tron',
-    'stained-glass','carbon-fiber','holographic-foil','petrified-wood','sandstone','ooze','noxious','celtic','hammered-metal','hell','wicker','cardboard','silk','candy','spectral','soul-trap','porcelain','jade','turquoise']){
+    'stained-glass','carbon-fiber','holographic-foil','petrified-wood','sandstone','ooze','noxious','celtic','hammered-metal','hell','wicker','cardboard','silk','candy','spectral','soul-trap','porcelain','jade','turquoise','lava','neon-light','amber','obsidian','coral','granite','polished-marble','plastic-blue']){
     const theme=materialById(id)
     await refreshMaterials(box,theme)
     box.trayLights.update(box.diceList,theme)
