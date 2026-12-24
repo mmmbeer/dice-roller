@@ -4,6 +4,10 @@
 
 Select a mix of dice from d4 through d100. Roll the tray, shake a supported phone after enabling motion, or click or flick a single die to reroll it. Each visit starts with a random dice theme and matching tray. Use **Themes** to the left of **Roll** to change the dice or choose a different tray.
 
+## Review rolls
+
+Select the total or the history button to view the last 20 rolls in this session. Expand rolls to compare individual dice and subtotals. Filter for rerolls, natural 20s or natural 1s. Held dice contribute to the total without counting as new critical rolls. Choose **Load dice** to restore the counts for a new roll.
+
 ## Install and play offline
 
 Open the [dice roller](https://dice.dndadventurerslog.com/) while online. Select **Install**, follow the browser instructions and wait for **Ready offline**. On supported phones, use the fullscreen control to expand the tray. Animated finishes respect the device’s reduced motion setting.

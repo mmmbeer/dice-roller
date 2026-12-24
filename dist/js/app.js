@@ -1,9 +1,9 @@
 import {setupAppMode} from './app-mode.js?v=f187354d2f44'
 import {themeHint} from './theme-hint.js?v=c41f7e674d4d'
-import {createHistory} from './roll-history.js?v=7970cf131fbd'
+import {createHistory} from './roll-history.js?v=7db388cea7d6'
 import {tally} from './tally.js?v=aa44ee405b2c'
 import {setupShake} from './shake.js?v=1a558723903a'
-import {notation,generate,urlCounts,reroll} from './roll.js?v=011aec811261'
+import {notation,generate,urlCounts,reroll,types} from './roll.js?v=011aec811261'
 import {frame} from './ornament.js?v=aa8408b60a2d'
 import {appearance} from './appearance.js?v=478074560fe0'
 import {openingMaterial} from './dice-materials.js?v=67369d69ef53'
@@ -20,7 +20,11 @@ save('theme',material.id)
 let busy=false,last=null,tray
 const preset=urlCounts(location.search)
 const counts=preset.counts||{4:0,6:0,8:1,10:0,12:1,20:1,100:0}
-const record=createHistory()
+const record=createHistory(groups=>{
+  for(const side of types)counts[side]=0
+  for(const {sides,values} of groups)counts[sides]=values.length
+  preview()
+},()=>busy)
 const refreshCounts=countControls($('choices'),$('clear'),counts,preview,roll)
 const audio=audioControls($('audio'),get('sound')!=='off',save)
 new ResizeObserver(()=>frame($('frame'))).observe($('frame'))
@@ -86,8 +90,8 @@ async function performRoll(result,push,keyboard=false){
   }catch(e){fallback(e)}
   try{await tally(last,view,$('tray'),$('status'),fx.add)}catch(error){console.warn('Tally unavailable',error)}
   finally{fx.finish()}
-  record(last)
   busy=false
+  record(last)
   refresh()
   if(keyboard)tray?.focus(last.change.mesh)
 }
