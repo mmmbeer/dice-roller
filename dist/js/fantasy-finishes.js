@@ -1,4 +1,4 @@
-import {workshopShader} from './workshop-finishes.js?v=73e2c46336f1'
+import {workshopShader} from './workshop-finishes.js?v=ada0331c4e61'
 // Patterns share the face basis, lighting and engraving mask in special-finishes.
 // Keep each finish behind its own define so unused patterns cost no GPU work.
 export const fantasyShader=`

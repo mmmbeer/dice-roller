@@ -1,13 +1,13 @@
 const SOLIDS = [
-  solid("amber", "Amber", "#d99a35", "#fff7e6", "Warm golden resin"),
+  solid("amber", "Amber", "#d99a35", "#1c1006", "Warm golden resin"),
   solid("crimson", "Crimson", "#b83246", "#fff4f4", "Deep red lacquer"),
   jewel("sapphire", "Sapphire", "#1053ed", "Deep blue crystal"),
   jewel("emerald", "Emerald", "#06c383", "Translucent green crystal"),
   jewel("ruby", "Ruby", "#e40e46", "Translucent red crystal"),
   jewel("amethyst", "Amethyst", "#a358fa", "Translucent violet crystal"),
   solid("obsidian", "Obsidian", "#202733", "#ffffff", "Polished near-black"),
-  solid("ivory", "Ivory", "#e4d8ba", "#261e15", "Aged pale ivory"),
-  solid("rose", "Rose Quartz", "#c9788f", "#fff8fa", "Muted crystalline pink")
+  solid("ivory", "Ivory", "#e4d8ba", "#160f06", "Aged pale ivory"),
+  solid("rose", "Rose Quartz", "#c9788f", "#200d19", "Muted crystalline pink")
 ];
 
 const METALS = [
@@ -23,11 +23,11 @@ const TEXTURES = [
   texture("dragon-scale", "Dragon Scale", "#356f58", "#eaffd9", "dragon", "dragon.webp", "none", "shimmer", "Layered emerald scales"),
   texture("starfield", "Starfield", "#18255a", "#ffffff", "none", "astral.webp", "glass", "comet", "Twinkling stars suspended in a violet nebula", "#815add"),
   texture("molten-core", "Molten Core", "#6e2117", "#fff0bf", "none", "fire.webp", "metal", "embers", "Molten lava flowing through cracks in black stone", "#ff4a0b"),
-  texture("frost-crystal", "Frost Crystal", "#8ec9d8", "#102a36", "ice", "ice.webp", "glass", "snow", "Clouded ice and frozen veins"),
+  texture("frost-crystal", "Frost Crystal", "#8ec9d8", "#05101a", "ice", "ice.webp", "glass", "snow", "Clouded ice and frozen veins"),
   texture("stormglass", "Stormglass", "#334a72", "#f4fbff", "none", "cloudy.alt.webp", "glass", "lightning", "Forked lightning flashing through blue storm clouds", "#419bff"),
-  texture("ancient-bone", "Ancient Bone", "#c5ad7c", "#2d2418", "paper", "paper.webp", "wood", null, "Weathered bone and dark pores"),
+  texture("ancient-bone", "Ancient Bone", "#c5ad7c", "#140f09", "paper", "paper.webp", "wood", null, "Weathered bone and dark pores"),
   texture("burled-wood", "Burled Wood", "#7c4d2b", "#fff0cf", "wood", "wood.webp", "wood", null, "Warm wood grain and knots"),
-  texture("moon-marble", "Moon Marble", "#a9adb4", "#171b22", "marble", "marble.webp", "glass", null, "Pale stone with charcoal veins"),
+  texture("moon-marble", "Moon Marble", "#a9adb4", "#080810", "marble", "marble.webp", "glass", null, "Pale stone with charcoal veins"),
   texture("verdigris", "Verdigris", "#3e8278", "#effffb", "metal", "metal.webp", "metal", null, "Oxidized bronze patina"),
   texture("runestone", "Runestone", "#5d5966", "#fff4cf", "speckles", "speckles.webp", "none", "glyphs", "Dark stone scored with gold runes")
 ];
@@ -50,7 +50,7 @@ const SPECIAL = [
   special("opal", "Opal", "#badde2", "Pearl white stone with flashes of iridescent color", "glass", "comet", "#9eebff"),
   special("tron", "Tron", "#1034af", "Bright pulses follow blue and red borders on polished black facets", "metal", "lightning", "#1861ff"),
   special("dragons-eye", "Dragon’s Eye", "#ea841d", "A slitted pupil tracks the throw and contracts on impact", "glass", "embers", "#ff8517"),
-  special("clockwork", "Clockwork", "#ba8239", "Interlocking brass gears wind down behind the dial", "metal", null, "#e5952d"),
+  special("clockwork", "Clockwork", "#ba8239", "Interlocking brass gears wind down behind the numbers", "metal", null, "#e5952d"),
   special("frostbite", "Frostbite", "#75d7fb", "Fractures spread through translucent ice as the die settles", "glass", "snow", "#8cdfff"),
   special("quicksilver", "Quicksilver", "#9baec4", "Polished liquid metal ripples out from collisions", "metal", null, "#92aed4"),
   special("kintsugi", "Kintsugi", "#fff1d6", "Cobalt porcelain repaired with seams of polished gold", "glass", null, null),
@@ -75,7 +75,16 @@ const SPECIAL = [
   special("noxious", "Noxious", "#c1f228", "Sulfurous fumes swirl inside smoky violet glass", "glass", null, "#bada29"),
   special("celtic", "Celtic", "#176149", "Braided gold knotwork on deep green enamel", "metal", null, null),
   special("hammered-metal", "Hammered Metal", "#9cabb9", "Silver hammer marks catch the light as the die turns", "metal", null, null),
-  special("hell", "Hell", "#d92b0b", "A horned shadow watches through flames and rising cinders", "metal", "embers", "#ff310c")
+  special("hell", "Hell", "#d92b0b", "A horned shadow watches through flames and rising cinders", "metal", "embers", "#ff310c"),
+  special("wicker", "Wicker", "#bd7b39", "Honey brown rattan reeds woven into a basket pattern", "wood", null, null),
+  special("cardboard", "Cardboard", "#c99661", "Corrugated kraft paper with packing tape and shipping arrows", "wood", null, null),
+  special("silk", "Silk", "#c61d72", "Rippling raspberry satin with a pink directional sheen", "plastic", null, null),
+  special("candy", "Candy", "#ed2244", "Glossy red and white peppermint swirls with pink stripes", "plastic", null, null),
+  special("spectral", "Spectral", "#64e4ec", "Ghostly veils of drifting cyan light in translucent blue glass", "glass", "spirits", "#5dcaff"),
+  special("soul-trap", "Soul Trap", "#7723ba", "Three glowing spirits spiral into a gilded violet glass cage", "glass", "spirits", "#a855ff"),
+  special("porcelain", "Porcelain", "#f7f4ed", "Cobalt blue blossoms and vines beneath a white ceramic glaze", "glass", null, null),
+  special("jade", "Jade", "#53c789", "Translucent green gemstone with milky clouds and fine mineral fibers", "glass", null, null),
+  special("turquoise", "Turquoise", "#21c6c8", "Blue-green gemstone with a dark brown matrix and golden pyrite flecks", "glass", null, null)
 ]
 
 function special(id,name,color,description,surface,effect,light) {
@@ -125,6 +134,6 @@ function texture(id, name, color, ink, textureName, previewAsset, surface, effec
 function contrastOutline(ink) {
   const value = parseInt(ink.slice(1), 16);
   const luminance = (value >> 16) * .299 + (value >> 8 & 255) * .587 + (value & 255) * .114;
-  return luminance > 145 ? "#101722" : "#f5f8fb";
+  return luminance > 145 ? "#070612" : "#fffef8";
 }
 

@@ -1,4 +1,5 @@
-import {fantasyShader} from './fantasy-finishes.js?v=e8fd03f16d20'
+import {collectionShader} from './collection-finishes.js?v=37b4369f1e0f'
+import {fantasyShader} from './fantasy-finishes.js?v=8b984b87a35c'
 // Each variant compiles only its own pattern. Object-space details turn
 // with the die. The liquid level and the projected horizon stay in view space.
 export const specialShader=`
@@ -13,7 +14,9 @@ export const specialShader=`
   float r=length(screen);
   float angle=atan(screen.y,screen.x+.00001);
   float light=.66+.24*facing+.25*N.y+.1*N.x;
-  #ifdef ELECTRONICS
+  #if defined(WICKER) || defined(CARDBOARD) || defined(SILK) || defined(CANDY) || defined(SPECTRAL) || defined(SOUL_TRAP) || defined(PORCELAIN) || defined(JADE) || defined(TURQUOISE)
+    ${collectionShader}
+  #elif defined(ELECTRONICS)
     // Copper pads and paired circuit traces. Adjacent cells meet at the
     // same terminals, regardless of the 90-degree turn in each cell.
     vec2 grid=(face+axis.xy)*2.68;

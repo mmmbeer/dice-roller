@@ -65,7 +65,16 @@ const surfaces = [
   ['noxious','Poison Well','#422457','#150b21','#d4f643','skull','cloudy.alt'],
   ['celtic','Emerald Knot','#134a38','#041910','#efc260','knot','speckles'],
   ['hammered-metal','Silversmith','#525965','#171b25','#e2f2ff','compass','metal'],
-  ['hell','Infernal Gate','#701c0f','#16060c','#ff992e','skull','fire']
+  ['hell','Infernal Gate','#701c0f','#16060c','#ff992e','skull','fire'],
+  ['wicker','Reed Mat','#70532a','#27190e','#ffda88','knot','wood'],
+  ['cardboard','Parcel Post','#795639','#322018','#fae1ac','plain','paper'],
+  ['silk','Mulberry Satin','#8d2053','#290d28','#ffcecb','rose'],
+  ['candy','Peppermint Twist','#a03348','#400c24','#fff0d5','sun'],
+  ['spectral','Veil of Mist','#14546e','#080e2a','#9dffff','moon','cloudy.alt'],
+  ['soul-trap','Spirit Vault','#501779','#140925','#ffce76','seal','astral'],
+  ['porcelain','Cobalt Garden','#345394','#0d193c','#fff8e5','rose'],
+  ['jade','Jade Pavilion','#256848','#071f1a','#e9dfab','knot','marble'],
+  ['turquoise','Copper Canyon','#70412a','#230f12','#7eede2','sun','speckles']
 ]
 export const trays=surfaces.map(([id,name,center,edge,trim,pattern,texture])=>
   ({id,name,center,edge,trim,pattern,texture}))

@@ -3,7 +3,7 @@ import {natural} from './naturals.js?v=9e79175408d4'
 // Each die owns its last contact, motion and landing. The shader material
 // and texture remain shared across matching shapes, even on a large tray.
 const responsive=new Set(['dragons-eye','clockwork','frostbite','quicksilver','sakura','arcane-runes','mimic','blood-moon','phoenix','dragon-hoard',
-  'holographic-foil','ooze','noxious','hell'])
+  'holographic-foil','ooze','noxious','hell','soul-trap'])
 export const responds=id=>responsive.has(id)
 export const settles=id=>id==='quicksilver'||id==='sakura'||id==='clockwork'||id==='frostbite'||id==='dragon-hoard'||id==='holographic-foil'||id==='ooze'
 
