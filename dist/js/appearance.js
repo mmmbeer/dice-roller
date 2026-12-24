@@ -1,5 +1,5 @@
-import {DICE_MATERIALS} from './dice-materials.js?v=2f951bbe7f87'
-import {trays,resolveTray,paint} from './trays.js?v=ab0108a0708e'
+import {DICE_MATERIALS} from './dice-materials.js?v=67369d69ef53'
+import {trays,resolveTray,paint} from './trays.js?v=ddd3da26bbb8'
 const $=id=>document.getElementById(id)
 function swatch(el,m){
   el.dataset.finish=m.finish||m.kind

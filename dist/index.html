@@ -79,10 +79,10 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="tray.fe8fe8064da2.css">
+<link rel="stylesheet" href="tray.c8bd037bb63a.css">
 <link rel="modulepreload" href="vendor/three.js?v=16c0398441ea">
 <link rel="modulepreload" href="vendor/cannon.js?v=6d1a8710cf12">
-<script type="module" src="js/app.js?v=c2fdcbabbc31"></script>
+<script type="module" src="js/app.js?v=931beba27868"></script>
 </head>
 <body>
 <noscript><p>Adventurer’s Dice is a free 3D dice roller for D&amp;D and tabletop RPGs. Enable JavaScript to roll dice or visit <a href="https://dndadventurerslog.com/">Adventurer’s Log</a> for more tools.</p></noscript>
@@ -197,7 +197,20 @@
   <p id="offlineState" role="status">Preparing dice, trays and sounds for offline play…</p>
   <button id="retryOffline" hidden>Try again</button>
 </dialog>
-<dialog id="history" aria-labelledby="histtitle"><h2 id="histtitle">Roll history</h2><button class="close" aria-label="Close">×</button><div id="entries"></div></dialog>
+<dialog id="history" aria-labelledby="histtitle">
+  <div class="history-head">
+    <h2 id="histtitle">Roll history</h2>
+    <button type="button" class="close" aria-label="Close history" autofocus>×</button>
+    <div id="history-count" role="status"></div>
+    <div id="history-filters" role="group" aria-label="Filter rolls">
+      <button value="all" aria-pressed="true">All rolls</button>
+      <button value="rerolls" aria-pressed="false">Rerolls</button>
+      <button value="twenties" aria-pressed="false" aria-label="Natural 20s">Nat 20</button>
+      <button value="ones" aria-pressed="false" aria-label="Natural 1s">Nat 1</button>
+    </div>
+  </div>
+  <div id="entries"></div>
+</dialog>
 <dialog id="guide" aria-labelledby="guide-title">
   <h2 id="guide-title">How to roll</h2>
   <button class="close" aria-label="Close">×</button>
@@ -205,7 +218,7 @@
   <h3>Choose your dice</h3>
   <p>Tap a d4, d6, d8, d10, d12, d20 or d100 to add it. Use the arrows or type a count. Each visit starts with a random dice theme and matching tray. Select <strong>Themes</strong> to the left of Roll to change either one.</p>
   <h3>Roll or reroll</h3>
-  <p>Choose <strong>Roll</strong> or press the space bar. Shake to roll is on by default on supported phones. Allow motion access if prompted, or tap <strong>Shake</strong> to turn it off. Tap or flick one die to reroll it while the others stay put. Select the total to open roll history.</p>
+  <p>Choose <strong>Roll</strong> or press the space bar. Shake to roll is on by default on supported phones. Allow motion access if prompted, or tap <strong>Shake</strong> to turn it off. Tap or flick one die to reroll it while the others stay put. Select the total to review your last 20 rolls in this session. Expand a roll to see each die and the subtotals. <strong>Load dice</strong> restores the dice counts without rolling.</p>
   <h3>Play offline</h3>
   <p>Choose Install to add the roller to your home screen. Open it once online and wait for the offline files to finish saving. On supported phones, your first roll tap enters fullscreen. Use the expand icon beside Shake to enter or exit fullscreen.</p>
   <button id="offlineDetails" type="button">Offline status</button>

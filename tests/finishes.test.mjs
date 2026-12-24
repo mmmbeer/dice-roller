@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DiceBox} from '../dist/vendor/dice-runtime.js'
-import {materialById,diceTheme} from '../dist/js/dice-materials.js'
+import {DICE_MATERIALS,materialById,diceTheme} from '../dist/js/dice-materials.js'
 import {applyFinish,facePlanes} from '../dist/js/finishes.js'
 import {types} from '../dist/js/roll.js'
 
@@ -114,7 +114,7 @@ test('Lit cores keep clean labels, cast one pool per die and release it on theme
 })
 
 test('Special finishes keep their engravings and light settings on every shape',async()=>{
-  for(const id of ['electronics','necromancy','black-hole','sunburst','liquid-magic','leather','radioactive','cloud','druid','rainbow','brewer','leopard','opal','tron']){
+  for(const {id} of DICE_MATERIALS.filter(m=>m.kind==='special')){
     const m=materialById(id)
     assert.equal(m.id,id)
     assert.equal(m.kind,'special')
@@ -122,13 +122,13 @@ test('Special finishes keep their engravings and light settings on every shape',
     for(const side of types){
       const mesh=create(side),original=mesh.material
       applyFinish(mesh,m)
-      assert.equal(!!mesh.getObjectByName('core-light'),!['leather','leopard'].includes(id))
+      assert.equal(!!mesh.getObjectByName('core-light'),!['leather','leopard','kintsugi','damascus-steel','mother-of-pearl','malachite','tigers-eye','stained-glass','carbon-fiber','petrified-wood','sandstone','celtic','hammered-metal'].includes(id))
       for(const {materialIndex:i} of mesh.geometry.groups){
         const mat=mesh.material[i]
         assert.equal(mat.defines.SPECIAL,1)
         assert.equal(mat.defines[id.toUpperCase().replaceAll('-','_')],1)
         assert.equal(mat.defines.FACE_COUNT,side===100?10:side)
-        assert.equal(mat.transparent,['necromancy','liquid-magic','cloud','brewer'].includes(id))
+        assert.equal(mat.transparent,['necromancy','liquid-magic','cloud','brewer','dragons-eye','frostbite','sakura','phoenix','ocean-depths','dragon-hoard','stained-glass','ooze','noxious'].includes(id))
         assert.equal(mat.uniforms.bevel.value,i?0:1)
         if(i)assert.equal(mat.uniforms.labelMap.value.image,original[i].bumpMap.image)
       }

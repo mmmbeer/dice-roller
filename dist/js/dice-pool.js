@@ -1,6 +1,6 @@
-import {setLightPool} from './core-light.js?v=a82d39f10a3f'
-import {applyFinish} from './finishes.js?v=4fee2ea66633'
-import {diceTheme} from './dice-materials.js?v=2f951bbe7f87'
+import {setLightPool} from './tray-lights.js?v=fc26e94b4d1d'
+import {applyFinish} from './finishes.js?v=39c2f8fcf991'
+import {diceTheme} from './dice-materials.js?v=67369d69ef53'
 
 // The vendor presets repeat every numbered label to support face swapping.
 // This roller rotates the geometry instead. Bound texture creation to the
@@ -42,10 +42,10 @@ function assignFinish(box,die,theme,shared){
   if(cached){
     for(const mat of die.material)mat.dispose()
     die.material=cached
-    setLightPool(die,theme)
+    if(!box.trayLights)setLightPool(die,theme)
     return
   }
-  applyFinish(die,theme,box.renderer?.capabilities.isWebGL2)
+  applyFinish(die,theme,box.renderer?.capabilities.isWebGL2,!!box.trayLights)
   if(!Array.isArray(die.material))shared.set(die.geometry,die.material)
 }
 
@@ -118,7 +118,7 @@ export async function refreshMaterials(box,theme){
     const cached=shared.get(die.geometry)
     if(cached){
       die.material=cached
-      setLightPool(die,theme)
+      if(!box.trayLights)setLightPool(die,theme)
       continue
     }
     die.material=factory.create(die.notation.type,box.colorData).material

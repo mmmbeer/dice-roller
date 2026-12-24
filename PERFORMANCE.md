@@ -1,5 +1,21 @@
 # Adventurer’s Dice performance review
 
+## New finishes and tray lighting, December 23, 2026
+
+Cloud Nine, Druid’s Grove, Fairy Rainbow, Brewer’s Dice, Opal and Tron project light onto the tray. WebGL 2 now draws their footprints in a single instanced pass. Leopard Print needs no light pass. WebGL 1 retains individual patches. A twelve-sided outline cuts about 20% of the original square footprint while covering the full circle of light. Dice above the reach of their light skip the pass. Settled dice reuse their coordinates and only upload brightness or rainbow phase when it changes.
+
+An offscreen OpenGL ES 3 comparison used the production lighting shaders with three and 32 overlapping patches at varying heights. For each of the six illuminated finishes, the light pass dropped from three or 32 draws to one. Sorting the instances by depth kept every RGBA channel within one step out of 255 of the individual draws. The comparison covers the projected light only. It excludes physics, shadows, particles and the face shader. A separate mixed tray check rendered all seven shapes and finishes, including three pulse positions for Tron. The browser preview timed out. Phone frame rate and battery use remain unmeasured.
+
+Run `node scripts/idle-profile.mjs` to repeat the scheduler check. The 390 × 660 virtual tray produced the following counts over five minutes with no callbacks left pending.
+
+| Finish | 3 dice, redraws | 32 dice, redraws | Last redraw with 32 dice |
+| --- | ---: | ---: | ---: |
+| Cloud Nine, Druid’s Grove, Fairy Rainbow, Opal and Tron, each | 56 | 20 | 5.02 s |
+| Brewer’s Dice | 47 | 29 | 2.42 s |
+| Leopard Print | 0 | 0 | None |
+
+Open `scripts/light-profile.html` from the repository server to compare the two light paths with full dice, including a stationary pose with cached shadows and a rotated pose with updated shadows.
+
 ## Animated dice and idle power, December 23, 2026
 
 Eight materials kept requesting full tray redraws indefinitely after the dice stopped. Starfield, Storm Glass, Molten Core, Electronics, Necromancy, Black Hole, Sunburst and Radioactive all followed the same schedule. The cost increased with the number of dice, including the patches of light on the tray.

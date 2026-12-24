@@ -1,6 +1,8 @@
+import {carvingFunctions} from './artisan-finishes.js?v=7524fd9880e2'
+import {workshopFunctions} from './workshop-finishes.js?v=73e2c46336f1'
 import {spectrumShader} from './prism.js?v=6f90f7925fc9'
-import {specialShader} from './special-finishes.js?v=f44664528342'
-import {coreShader,starsShader} from './core-light.js?v=a82d39f10a3f'
+import {specialShader} from './special-finishes.js?v=81cfd431a057'
+import {coreShader,starsShader} from './core-light.js?v=fc74a38ac989'
 
 export const vertexShader=`
 uniform float radius;
@@ -16,6 +18,9 @@ flat out float layer;
 #endif
 varying vec3 pos, n, v, incident, localNormal;
 varying vec2 st;
+#ifdef HAMMERED_METAL
+varying vec3 hammerTangent;
+#endif
 #if defined(POLISHED) || defined(SPECIAL) || defined(STORM)
 varying vec3 viewPos;
 #endif
@@ -39,6 +44,10 @@ void main(){
   #ifdef BLACK_HOLE
     localNorth=normalize(normalMatrix[1]);
   #endif
+  #ifdef HAMMERED_METAL
+    vec3 basis=abs(normal.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.);
+    hammerTangent=normalize(normalMatrix*cross(normal,basis));
+  #endif
   n=normalize(normalMatrix*normal);
   localNormal=normal;
   v=-mv.xyz;
@@ -49,6 +58,9 @@ void main(){
 export const fragmentShader=`
 varying vec3 pos, n, v, incident, localNormal;
 varying vec2 st;
+#ifdef HAMMERED_METAL
+varying vec3 hammerTangent;
+#endif
 #if defined(POLISHED) || defined(SPECIAL) || defined(STORM)
 varying vec3 viewPos;
 #endif
@@ -97,7 +109,7 @@ float fieldNoise(vec3 p){
 float strip(float d,float w){
   return 1.-smoothstep(w*.32,w,abs(d));
 }
-#if defined(RAINBOW) || defined(OPAL)
+#if defined(RAINBOW) || defined(OPAL) || defined(HOLOGRAPHIC_FOIL)
 ${spectrumShader}
 #endif
 ${starsShader}
@@ -136,6 +148,8 @@ float edgeLight(){
   return max(bevel,1.-smoothstep(.012,.047,seamDistance()));
 }
 #endif
+${workshopFunctions}
+${carvingFunctions}
 void main(){
   vec3 N=normalize(n),V=normalize(v);
   float facing=max(dot(N,V),0.);

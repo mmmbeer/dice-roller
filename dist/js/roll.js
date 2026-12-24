@@ -1,3 +1,4 @@
+export const visibleLimit=32
 export const types=[4,6,8,10,12,20,100]
 export const count=n=>Math.max(0,Math.min(9999,Math.trunc(Number(n)||0)))
 export const notation=counts=>types.filter(s=>counts[s]).map(s=>counts[s]+'d'+s).join(' + ')
@@ -14,7 +15,7 @@ function sample(sides){
   return v%sides+1
 }
 function visibleDice(dice,sides,values){
-  const capacity=Math.floor((32-dice.length)/(sides===100?2:1))
+  const capacity=Math.floor((visibleLimit-dice.length)/(sides===100?2:1))
   const shown=Math.min(capacity,values.length)
   for(let i=0;i<shown;i++){
     const value=values[i]??sides

@@ -1,4 +1,4 @@
-import {fantasyShader} from './fantasy-finishes.js?v=7e40b8c0f472'
+import {fantasyShader} from './fantasy-finishes.js?v=e8fd03f16d20'
 // Each variant compiles only its own pattern. Object-space details turn
 // with the die. The liquid level and the projected horizon stay in view space.
 export const specialShader=`

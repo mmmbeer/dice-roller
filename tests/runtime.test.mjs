@@ -340,3 +340,29 @@ test('A 120 Hz phone drains particles at 30 draws per second or less without ext
   assert.equal(particles.system,null)
   assert.equal(frame,null)
 })
+
+import {launch,advanceResponse,land} from '../dist/js/finish-motion.js'
+for(const id of ['quicksilver','phoenix','ooze'])test(id+' responds to actual tray collisions and detaches from a reused body',async()=>{
+  const box=await makeBox()
+  syncDice(box,[{sides:20}],materialById(id))
+  const [die]=box.diceList
+  die.body.position.set(0,0,165)
+  die.body.velocity.set(80,0,-400)
+  launch(die,id)
+  const state=die.userData.response
+  for(let i=0;i<60&&!state.hit;i++){
+    box.world.step(1/120)
+    advanceResponse(die,id,1/120,true,false)
+  }
+  assert.ok(state.hit>0)
+  assert.ok(Math.hypot(state.x,state.y)<=1.01)
+  const listener=state.listener
+  land(die,{sides:20,value:10})
+  assert.equal(state.listener,null)
+  assert.equal(die.body.hasEventListener('collide',listener),false)
+  launch(die,'dragons-eye')
+  die.body.velocity.set(750,-750,0)
+  advanceResponse(die,'dragons-eye',.12,true,false)
+  assert.ok(state.x>0&&state.y<0)
+  land(die,{sides:20,value:20})
+})

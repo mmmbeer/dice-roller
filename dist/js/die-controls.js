@@ -1,5 +1,5 @@
 import {projectBounds} from './die-projection.js?v=b507e1207e51'
-import {slots} from './roll.js?v=0911e04816d4'
+import {slots} from './roll.js?v=011aec811261'
 
 // Build a screen-space hit region from each resting mesh. No raycasting or
 // pointer tracking is needed while the dice are moving.

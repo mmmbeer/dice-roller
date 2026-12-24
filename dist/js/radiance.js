@@ -38,6 +38,13 @@ export function advanceRadiance(s,theme,dt,motion,fade=1){
     const elapsed=s.age-s.last
     s.power=fade*(.66*Math.exp(-elapsed*6)+.34*Math.exp(-elapsed*1.85))
     s.spill=.76+.86*s.power
+  }else if(theme==='blood-moon'){
+    // Share a two-beat pulse between the veins and their pool of light.
+    const cycle=(s.phase*.8)%1
+    const first=Math.max(0,1-Math.abs(cycle-.16)/.153)
+    const second=Math.max(0,1-Math.abs(cycle-.395)/.129)
+    s.power=fade*(first*first+.64*second*second+.043*(1+Math.sin(s.phase*3.4)))
+    s.spill=.82+.39*s.power
   }else if(theme==='molten-core'){
     s.spill+=.17*Math.sin(s.phase*2.1)
   }else if(theme==='radioactive'){

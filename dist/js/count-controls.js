@@ -1,4 +1,4 @@
-import {types,count} from './roll.js?v=0911e04816d4'
+import {types,count} from './roll.js?v=011aec811261'
 import {icon} from './ornament.js?v=aa8408b60a2d'
 
 export function countControls(choices,clear,counts,preview,roll){
