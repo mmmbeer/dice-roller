@@ -9,6 +9,7 @@ const base = {
 
 export const PARTICLE_PROFILES = Object.freeze({
   ...base,
+  fairy: profile({...base.comet,color:["#fff9bb","#fc83ff"],spread:360,shape:"flare"}),
   spirits: profile({...base.glyphs, color:["#d0ffed","#4dfbc7"],force:[0,0,9]}),
   solar: profile({...base.comet, color:["#fff9b1","#ffa129"],spread:360}),
   potion: profile({...base.shimmer, color:["#52ffff","#ff88f4"],force:[0,0,6]}),

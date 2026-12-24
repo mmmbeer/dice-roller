@@ -1,19 +1,18 @@
-import {setupAppMode} from './app-mode.js?v=477a785544b0'
-import {themeHint} from './theme-hint.js?v=4ba146e50000'
+import {setupAppMode} from './app-mode.js?v=f187354d2f44'
+import {themeHint} from './theme-hint.js?v=c41f7e674d4d'
 import {createHistory} from './roll-history.js?v=7970cf131fbd'
-import {tally} from './tally.js?v=efdf30ae456a'
-import {setupShake} from './shake.js?v=a3dbc7d9bc3e'
+import {tally} from './tally.js?v=aa44ee405b2c'
+import {setupShake} from './shake.js?v=1a558723903a'
 import {notation,generate,urlCounts,reroll} from './roll.js?v=0911e04816d4'
 import {frame} from './ornament.js?v=aa8408b60a2d'
-import {appearance} from './appearance.js?v=ffbf9568ce9c'
-import {openingMaterial} from './dice-materials.js?v=e6e8b53e4749'
-import {createDiceTray} from './dice-3d.js?v=057e12105fea'
-import {audioControls} from './audio-controls.js?v=14ec05fec369'
+import {appearance} from './appearance.js?v=4bcd77f6c37d'
+import {openingMaterial} from './dice-materials.js?v=2f951bbe7f87'
+import {createDiceTray} from './dice-3d.js?v=1639170f891d'
+import {audioControls} from './audio-controls.js?v=e4f7f4335bed'
 import {countControls} from './count-controls.js?v=672062b1e381'
 
 const $=id=>document.getElementById(id)
-if($('installDialog'))setupAppMode()
-const resetHint=themeHint($('theme'))
+const enterOnRoll=$('installDialog')&&setupAppMode()
 const get=key=>{try{return localStorage.getItem(key)}catch{}}
 const save=(key,value)=>{try{localStorage.setItem(key,value)}catch{}}
 let material=openingMaterial(get('theme'))
@@ -78,22 +77,28 @@ async function performRoll(result,push,keyboard=false){
   $('status').replaceChildren()
   if(!push&&!last.change)$('diceCanvas').style.top=matchMedia('(max-height:610px)').matches?'46px':'100px'
   const fx=audio.begin(material.id,$('tray').dataset.tray,last.change?1:last.dice.length)
+  const fromShake=!!push&&!result.change
+  if(!fromShake)shake?.firstRoll()
+  const fullscreen=enterOnRoll?.(fromShake)
   let view
   try{
-    view=await tray?.roll(push,fx.impact)
+    view=await tray?.roll(push,fx.impact,fullscreen)
   }catch(e){fallback(e)}
   try{await tally(last,view,$('tray'),$('status'),fx.add)}catch(error){console.warn('Tally unavailable',error)}
+  finally{fx.finish()}
   record(last)
   busy=false
   refresh()
   if(keyboard)tray?.focus(last.change.mesh)
 }
 $('roll').onclick=()=>roll()
-setupShake({
-  button:$('shake'),notice:$('motionNotice'),roll,
-  canRoll:()=>!busy&&!tray?.held()&&!!notation(counts)&&$('picker').hidden&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='INPUT',
+const shake=setupShake({
+  preferred:get('shake')!=='off',remember:on=>save('shake',on?'on':'off'),
+  picker:$('picker'),rollButton:$('roll'),button:$('shake'),notice:$('motionNotice'),roll,
+  canRoll:()=>!busy&&!$('roll').disabled&&!tray?.held()&&!!notation(counts)&&$('picker').hidden&&!document.querySelector('dialog[open]')&&document.activeElement?.tagName!=='INPUT',
   nudge:push=>tray?.nudge(push)
 })
+const resetHint=themeHint($('theme'),shake&&$('shakeHint'),()=>shake.ready())
 document.addEventListener('keydown',e=>{
   if(e.code==='Space'&&!e.repeat&&e.target===document.body){e.preventDefault();roll()}
 })

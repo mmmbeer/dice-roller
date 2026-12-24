@@ -1,8 +1,8 @@
-import {constellation,lightUniforms} from './interior-lights.js?v=1602494f5122'
+import {constellation,lightUniforms} from './interior-lights.js?v=73c67733a88a'
 import {addEdgeDistances} from './edge-distances.js?v=9e82e6670b31'
 import {faceLayers} from './face-layers.js?v=b801454d8907'
-import {vertexShader,fragmentShader} from './finish-shaders.js?v=d94a6cadb462'
-import {setLightPool} from './core-light.js?v=0a4a8d06fa5c'
+import {vertexShader,fragmentShader} from './finish-shaders.js?v=4d6ec2965256'
+import {setLightPool} from './core-light.js?v=a82d39f10a3f'
 import {THREE as T} from '../vendor/three.js?v=16c0398441ea'
 
 // Use the planes of the actual numbered faces, not the narrow bevel triangles.
@@ -29,7 +29,7 @@ export function facePlanes(geometry){
 
 export function applyFinish(mesh,theme,layered=false){
   const jewel=theme.kind==='gem'
-  setLightPool(mesh,theme.light)
+  setLightPool(mesh,theme)
   const special=theme.kind==='special'
   if(!special&&!theme.light&&!jewel&&theme.kind!=='metal'&&theme.id!=='verdigris')return
   const {planes,radius}=facePlanes(mesh.geometry)
@@ -47,11 +47,11 @@ export function applyFinish(mesh,theme,layered=false){
   if(theme.finish==='rust')defines.RUST=1
   if(special||jewel||defines.POLISHED||defines.CORE)defines.FACE_COUNT=planes.length
   const materials=mesh.material
-  const transparent=jewel||!!(defines.STORM||defines.STARFIELD||defines.NECROMANCY||defines.LIQUID_MAGIC)
+  const transparent=jewel||!!(defines.STORM||defines.STARFIELD||defines.NECROMANCY||defines.LIQUID_MAGIC||defines.BREWER||defines.CLOUD)
   const interior={}
   if(defines.STARFIELD)interior.starPoints={value:constellation(planes)}
-  if(defines.LIQUID_MAGIC)interior.liquid={value:new T.Vector3()}
-  if(theme.light&&!defines.STARFIELD&&!defines.LIQUID_MAGIC){
+  if(defines.LIQUID_MAGIC||defines.BREWER)interior.liquid={value:new T.Vector3()}
+  if(theme.light&&!defines.STARFIELD&&!interior.liquid){
     defines.RADIANCE=1
     interior.glowState={value:new T.Vector3(0,.5,0)}
   }

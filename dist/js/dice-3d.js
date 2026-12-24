@@ -1,11 +1,11 @@
-import {interiorMotion} from './interior-motion.js?v=97c077c39c7d'
+import {interiorMotion} from './interior-motion.js?v=a67f982b4b1a'
 import {motionResolution} from './motion-resolution.js?v=36158f8d8f4a'
 import {DiceBox} from '../vendor/dice-box.js?v=9f6a89edb441'
-import {diceTheme,materialById} from './dice-materials.js?v=e6e8b53e4749'
+import {diceTheme,materialById} from './dice-materials.js?v=2f951bbe7f87'
 import {dieControls} from './die-controls.js?v=aa5edc790b48'
 import {faceStamp} from './face-light.js?v=8d232088dcfc'
 import {simulateThrow} from './throw-physics.js?v=61a8ffdffcb6'
-import {limitFaceTextures,syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=a66981efee4c'
+import {limitFaceTextures,syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=6c3e228dd3dc'
 import {layout,switchArea,gridPosition,reuseWalls} from './tray-layout.js?v=a1e97983120d'
 import {faceUp,landingFace,groupTargets,individualTarget,settleDice} from './dice-landing.js?v=870100fe1ed1'
 
@@ -43,7 +43,7 @@ export function createDiceTray(container,theme,select){
   let motion,particles,loading
   function loadEffects(){
     if(!appearance.effect||reduced.matches)return
-    return loading??=import('./dice-particles.js?v=250795df0906')
+    return loading??=import('./dice-particles.js?v=0eb098f9567e')
       .then(module=>{particles=module.createDiceParticleSystem(box)})
       .catch(error=>console.warn('Particles unavailable',error))
   }
@@ -68,6 +68,7 @@ export function createDiceTray(container,theme,select){
       die.position.set(x,y,0)
       faceUp(die,sides,value,[.31,-.25,.12,-.45][i%4])
     })
+    interiors.wake()
     render()
     controls.draw(current,disabled)
   }
@@ -128,12 +129,19 @@ export function createDiceTray(container,theme,select){
       return {faces,material:appearance}
     }catch(error){console.warn('Face lighting unavailable',error)}
   }
-  async function roll(push,impact){
+  async function roll(push,impact,fullscreen){
     await work
+    // A fullscreen transition can resize the tray. Keep the previous pose
+    // until the new bounds are ready, without previewing the sampled result.
+    if(fullscreen){
+      rolling=true
+      try{await fullscreen}finally{rolling=false}
+    }
     const {dice,change}=current
     if(reduced.matches){
       if(change){
         const {sides,value}=dice[change.mesh]
+        layout(box,container,dice.length)
         faceUp(box.diceList[change.mesh],sides,value,.17*Math.sin(change.mesh*3.9+2))
         render()
       }else{

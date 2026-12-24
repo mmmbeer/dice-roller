@@ -89,7 +89,7 @@ test('Idle frames pause behind the picker, during throws, in hidden tabs and for
   resume()
   assert.equal(pending.size,0)
   reduced.matches=false
-  for(id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive']){
+  for(id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive','cloud','rainbow','tron','druid','opal']){
     paint()
     assert.equal(pending.size,1)
     anim.begin([diceList[0]])
@@ -146,7 +146,7 @@ test('Stormglass staggers strikes, changes their paths and lets the afterglow fa
 })
 
 test('Moving dice accelerate their own glow. A reduced motion snapshot stays fixed',()=>{
-  for(const id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive']){
+  for(const id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive','cloud','rainbow','tron','druid','opal']){
     const held=createRadiance(8),moving=createRadiance(8)
     energize(moving,id==='stormglass')
     advanceRadiance(held,id,.2,true)

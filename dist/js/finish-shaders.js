@@ -1,5 +1,6 @@
-import {specialShader} from './special-finishes.js?v=1cd94d7ee86e'
-import {coreShader,starsShader} from './core-light.js?v=0a4a8d06fa5c'
+import {spectrumShader} from './prism.js?v=6f90f7925fc9'
+import {specialShader} from './special-finishes.js?v=f44664528342'
+import {coreShader,starsShader} from './core-light.js?v=a82d39f10a3f'
 
 export const vertexShader=`
 uniform float radius;
@@ -59,7 +60,7 @@ uniform vec3 tint;
 // Elapsed time, activity and the seed of the current discharge.
 uniform vec3 glowState;
 #endif
-#ifdef LIQUID_MAGIC
+#if defined(LIQUID_MAGIC) || defined(BREWER)
 uniform vec3 liquid;
 #endif
 #ifdef FACE_LAYERS
@@ -96,6 +97,9 @@ float fieldNoise(vec3 p){
 float strip(float d,float w){
   return 1.-smoothstep(w*.32,w,abs(d));
 }
+#if defined(RAINBOW) || defined(OPAL)
+${spectrumShader}
+#endif
 ${starsShader}
 // A large softbox, a cool side strip and a warm horizon give each plane
 // a different reflection. The reflection stays fixed as the mesh rotates.
@@ -109,22 +113,27 @@ vec3 studio(vec3 r){
 #ifdef EDGE_GAPS
 varying vec4 gaps;
 varying float lastGap;
-float edgeLight(){
+float seamDistance(){
   vec2 nearest=min(gaps.xy,gaps.zw);
   float edge=min(min(nearest.x,nearest.y),lastGap);
-  return max(bevel,1.-smoothstep(.012,.047,edge));
+  return edge;
 }
 #elif defined(POLISHED) || defined(CORE) || defined(SPECIAL)
 // The second closest face approaches the surface at a physical edge.
 // This also covers bevels narrower than a pixel, without tracing triangle seams.
-float edgeLight(){
+float seamDistance(){
   float first=2.,second=2.;
   for(int i=0;i<FACE_COUNT;i++){
     float d=planes[i].w-dot(planes[i].xyz,pos);
     second=min(second,max(first,d));
     first=min(first,d);
   }
-  return max(bevel,1.-smoothstep(.012,.047,second));
+  return second;
+}
+#endif
+#if defined(POLISHED) || defined(CORE) || defined(SPECIAL)
+float edgeLight(){
+  return max(bevel,1.-smoothstep(.012,.047,seamDistance()));
 }
 #endif
 void main(){

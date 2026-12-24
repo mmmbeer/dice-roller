@@ -108,3 +108,54 @@ test('Six coalesced frame arrivals get separate note starts before the accent',(
   assert.ok(starts.every((v,i)=>i===0||v>starts[i-1]))
   assert.ok(starts.at(-1)<.41)
 })
+
+test('Idle audio suspends after the last note, resumes for the next roll and sleeps immediately when hidden',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const sources=[]
+  let ctx
+  const mock={
+    document:{hidden:false},fetch:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)}),
+    AudioContext:class{
+      constructor(){ctx=this}
+      currentTime=0
+      state='running'
+      async suspend(){this.state='suspended'}
+      async resume(){this.state='running'}
+      decodeAudioData(data){return data}
+      createGain(){return {connect(){},gain:{}}}
+      createBufferSource(){
+        const src={connect(){},playbackRate:{},start(){sources.push(src)},stop(){}}
+        return src
+      }
+    }
+  }
+  for(const [key,value] of Object.entries(mock)){
+    const original=globalThis[key]
+    t.after(()=>{if(original===undefined)delete globalThis[key];else globalThis[key]=original})
+    globalThis[key]=value
+  }
+  const audio=createSound()
+  audio.setEnabled(true)
+  audio.unlock()
+  await new Promise(resolve=>setImmediate(resolve))
+  t.mock.timers.tick(900)
+  assert.equal(ctx.state,'suspended')
+  await new Promise(resolve=>setImmediate(resolve))
+  const fx=audio.begin('amber','amber',1)
+  assert.equal(ctx.state,'running')
+  sources.shift().onended()
+  t.mock.timers.tick(4000)
+  assert.equal(ctx.state,'running')
+  fx.add(0,1)
+  fx.finish()
+  t.mock.timers.tick(4000)
+  assert.equal(ctx.state,'running')
+  for(const src of sources)src.onended()
+  t.mock.timers.tick(801)
+  assert.equal(ctx.state,'suspended')
+  await new Promise(resolve=>setImmediate(resolve))
+  audio.begin('amber','amber',1)
+  document.hidden=true
+  audio.silence()
+  assert.equal(ctx.state,'suspended')
+})

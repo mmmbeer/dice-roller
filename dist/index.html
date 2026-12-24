@@ -79,10 +79,10 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="tray.f87ba1cabeef.css">
+<link rel="stylesheet" href="tray.fe8fe8064da2.css">
 <link rel="modulepreload" href="vendor/three.js?v=16c0398441ea">
 <link rel="modulepreload" href="vendor/cannon.js?v=6d1a8710cf12">
-<script type="module" src="js/app.js?v=607c9f4f1da0"></script>
+<script type="module" src="js/app.js?v=c2fdcbabbc31"></script>
 </head>
 <body>
 <noscript><p>Adventurer’s Dice is a free 3D dice roller for D&amp;D and tabletop RPGs. Enable JavaScript to roll dice or visit <a href="https://dndadventurerslog.com/">Adventurer’s Log</a> for more tools.</p></noscript>
@@ -123,6 +123,10 @@
     <div id="status" role="status" aria-live="polite"></div>
     <div id="actions">
       <div id="formula"></div>
+      <div id="shakeHint" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2M4 7Q2 12 4 17M20 7q2 5 0 10"/></svg>
+        Shake to roll
+      </div>
       <div id="rollButtons">
         <button id="theme" class="tray-action" aria-haspopup="dialog" aria-expanded="false" aria-controls="picker">
           <svg viewBox="0 0 40 40" aria-hidden="true">
@@ -201,9 +205,9 @@
   <h3>Choose your dice</h3>
   <p>Tap a d4, d6, d8, d10, d12, d20 or d100 to add it. Use the arrows or type a count. Each visit starts with a random dice theme and matching tray. Select <strong>Themes</strong> to the left of Roll to change either one.</p>
   <h3>Roll or reroll</h3>
-  <p>Choose <strong>Roll</strong> or press the space bar. On supported phones, enable <strong>Shake</strong> and shake to roll. Tap or flick one die to reroll it while the others stay put. Select the total to open roll history.</p>
+  <p>Choose <strong>Roll</strong> or press the space bar. Shake to roll is on by default on supported phones. Allow motion access if prompted, or tap <strong>Shake</strong> to turn it off. Tap or flick one die to reroll it while the others stay put. Select the total to open roll history.</p>
   <h3>Play offline</h3>
-  <p>Choose Install to add the roller to your home screen. Open it once online and wait for the offline files to finish saving. On supported phones, use the expand icon beside Shake to enter or exit fullscreen.</p>
+  <p>Choose Install to add the roller to your home screen. Open it once online and wait for the offline files to finish saving. On supported phones, your first roll tap enters fullscreen. Use the expand icon beside Shake to enter or exit fullscreen.</p>
   <button id="offlineDetails" type="button">Offline status</button>
   <h3>Try a preset</h3>
   <p>Open a link to set the dice, then roll when ready. You can share the same link with your group.</p>

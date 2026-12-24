@@ -1,6 +1,7 @@
-import {DICE_MATERIALS} from './dice-materials.js?v=e6e8b53e4749'
-import {createRadiance,advanceRadiance,energize} from './radiance.js?v=86cd90927367'
+import {DICE_MATERIALS} from './dice-materials.js?v=2f951bbe7f87'
+import {createRadiance,advanceRadiance,energize} from './radiance.js?v=b67ece95673d'
 
+export const isLiquid=id=>id==='liquid-magic'||id==='brewer'
 const illuminated=new Set(DICE_MATERIALS.filter(m=>m.light).map(m=>m.id))
 
 // A damped free surface. Acceleration pushes the liquid against the opposite
@@ -31,31 +32,44 @@ export function advanceLiquid(s,dt,body){
   }
 }
 
-// One scheduler per tray. During a throw or particle tail, reuse those frames.
-// Resting lights update at low frequency without redrawing the shadow map.
+// One deadline per tray. Rest on the last full-quality frame with no
+// polling. Rolls, new layouts, theme changes and uncovering the tray wake it.
 export function interiorMotion(box,reduced,redraw,picker){
-  let theme,active=false,previous=0,timer,frame,idleDelay=0
+  let theme,active=false,previous,timer,frame,idleDelay=0,until=0,backoff=0
+  let mobile=false,dense=false,starTime=0
+  const touch=globalThis.matchMedia?.('(pointer: coarse)')
   const covered=()=>document.hidden||!picker.hidden||!!document.querySelector('dialog[open]')
   function cancel(){
     if(timer!==undefined)clearTimeout(timer)
     if(frame!==undefined)cancelAnimationFrame(frame)
     timer=frame=undefined
   }
+  function wake(){
+    cancel()
+    const canvas=box.renderer?.domElement
+    mobile=touch?.matches||Math.min(canvas?.clientWidth,canvas?.clientHeight)<=600
+    dense=box.diceList.length>10
+    const duration=mobile?(dense?5000:8000):(dense?8000:15000)
+    until=performance.now()+duration
+    previous=undefined
+    idleDelay=backoff=0
+  }
   function schedule(){
-    if(!idleDelay||timer!==undefined||frame!==undefined||covered()||reduced.matches)return
-    const started=performance.now()
+    if(!idleDelay||timer!==undefined||frame!==undefined||active||reduced.matches||covered())return
+    const start=performance.now()
+    if(start>=until)return
+    const delay=Math.min(idleDelay,until-start)
     timer=setTimeout(()=>{
       timer=undefined
+      if(active||reduced.matches||covered())return
       frame=requestAnimationFrame(()=>{
         frame=undefined
-        // Back off when a slow GPU or long task has delayed the previous frame.
-        if(theme!=='liquid-magic'){
-          const lag=performance.now()-started-idleDelay
-          idleDelay=Math.max(110,Math.min(600,lag>65?idleDelay+90:idleDelay-30))
-        }
+        // Reduce submission rate on a slow GPU or after a long task.
+        const lag=performance.now()-start-delay
+        backoff=Math.max(0,Math.min(450,lag>65?backoff+90:backoff-30))
         if(!active&&!covered()&&!reduced.matches)redraw()
       })
-    },idleDelay)
+    },delay)
   }
   function sample(die,dt){
     advanceLiquid(die.userData.potion,dt,die.body)
@@ -63,8 +77,9 @@ export function interiorMotion(box,reduced,redraw,picker){
   function begin(dice){
     cancel()
     active=true
-    if(theme!=='liquid-magic'){
-      for(const die of dice){
+    previous=performance.now()
+    if(!isLiquid(theme)){
+      if(theme)for(const die of dice){
         if(die.userData.radiance)energize(die.userData.radiance,theme==='stormglass')
       }
       return
@@ -78,14 +93,13 @@ export function interiorMotion(box,reduced,redraw,picker){
   }
   function end(){
     active=false
-    previous=performance.now()
+    if(theme)wake()
   }
   function update(id,busy=false){
     const next=illuminated.has(id)?id:null
     if(next!==theme){
-      cancel()
       theme=next
-      idleDelay=previous=0
+      wake()
       for(const die of box.diceList){
         delete die.userData.potion
         delete die.userData.radiance
@@ -94,18 +108,24 @@ export function interiorMotion(box,reduced,redraw,picker){
     if(!theme)return
     const now=performance.now()
     const motion=!reduced.matches&&!covered()
-    const dt=previous?Math.max(0,(now-previous)/1000):0
+    const dt=previous===undefined?0:Math.max(0,(now-previous)/1000)
     previous=now
+    const left=active?Infinity:until-now
+    // Slow the animation clock over the final two seconds. Never leave
+    // lightning frozen at peak brightness or jump ahead after sleeping.
+    const fade=Math.max(0,Math.min(1,left/2000))
+    const elapsed=Math.min(dt,.6)*fade
+    if(motion&&theme==='starfield')starTime+=elapsed
     let rippling=false
     for(let i=0;i<box.diceList.length;i++){
       const die=box.diceList[i]
       if(theme==='starfield'){
-        die.userData.starlight=(motion?now*.001:0)+die.id*1.37
+        die.userData.starlight=(motion?starTime:0)+die.id*1.37
         continue
       }
-      if(theme!=='liquid-magic'){
+      if(!isLiquid(theme)){
         const glow=die.userData.radiance??=createRadiance(die.id,i)
-        advanceRadiance(glow,theme,Math.min(dt,.6),motion)
+        advanceRadiance(glow,theme,elapsed,motion,fade)
         continue
       }
       let s=die.userData.potion
@@ -114,7 +134,7 @@ export function interiorMotion(box,reduced,redraw,picker){
         s=die.userData.potion=liquidState(die.id*1.7)
         s.speed=die.id%2?7:-7
         s.foam=.85
-      }else if(!motion||(!active&&dt>3)){
+      }else if(!motion||(!active&&(dt>3||left<=0))){
         s.slope=s.speed=s.foam=0
         s.settled=true
       }else if(!active&&!s.settled){
@@ -124,18 +144,21 @@ export function interiorMotion(box,reduced,redraw,picker){
       }
       if(!s.settled)rippling=true
     }
-    if(!motion||!box.diceList.length||(!rippling&&theme==='liquid-magic')){
+    if(!motion||!box.diceList.length||left<=0||(!rippling&&isLiquid(theme))){
       idleDelay=0
       cancel()
       return
     }
-    idleDelay=rippling?33:Math.max(idleDelay,box.diceList.length>10?225:110)
+    const base=rippling?(dense?80:mobile?48:33):(dense?225:mobile?130:110)
+    idleDelay=base+backoff+(rippling?0:Math.round(130*(1-fade)))
     if(!busy&&!active)schedule()
   }
   function resume(){
     cancel()
-    previous=0
-    if(theme&&!active&&!covered())redraw()
+    if(theme&&!active&&!covered()){
+      wake()
+      redraw()
+    }
   }
   document.addEventListener('visibilitychange',resume)
   reduced.addEventListener('change',resume)
@@ -144,5 +167,5 @@ export function interiorMotion(box,reduced,redraw,picker){
   for(const dialog of document.querySelectorAll('dialog')){
     observer.observe(dialog,{attributes:true,attributeFilter:['open']})
   }
-  return {begin,end,update,schedule}
+  return {begin,end,update,schedule,wake}
 }
