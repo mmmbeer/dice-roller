@@ -45,7 +45,9 @@ export function advanceRadiance(s,theme,dt,motion,fade=1){
     const second=Math.max(0,1-Math.abs(cycle-.395)/.129)
     s.power=fade*(first*first+.64*second*second+.043*(1+Math.sin(s.phase*3.4)))
     s.spill=.82+.39*s.power
-  }else if(theme==='molten-core'){
+  }else if(theme==='neon-light'){
+    s.spill+=.08*Math.sin(s.phase*2.4)
+  }else if(theme==='molten-core'||theme==='lava'){
     s.spill+=.17*Math.sin(s.phase*2.1)
   }else if(theme==='radioactive'){
     s.spill+=.24*Math.sin(s.phase*2.6)

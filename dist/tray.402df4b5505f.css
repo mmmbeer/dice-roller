@@ -531,3 +531,10 @@ body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-ar
   #history-filters{margin:8px 0 0}
   .history-head .close{top:2px}
 }
+
+#themes [value=obsidian] i{background:repeating-radial-gradient(ellipse at 81% 116%,#070810,#272639 5px,#575763 6px,#12121b 7px),#121219}
+#themes [value=coral] i{background:radial-gradient(circle,#922733 9%,#fe7a58 22%,#ffc0a1 34%,transparent 44%) 0 0/8px 8px,#eb584e}
+#themes [value=granite] i{background:radial-gradient(ellipse,#2e292c 19%,transparent 32%) 0 0/5px 7px,radial-gradient(circle,#fff6e5 16%,#cbaca1 31%,transparent 43%) 1px 0/7px 6px,#928c89}
+#themes [value=polished-marble] i{background:linear-gradient(130deg,#fffe,transparent 45%),repeating-linear-gradient(38deg,#f0ece5,#fff 6px,#aeafb8 8px,#626274 9px,#f5f3e8 10px,#c79a53 12px,#fff 13px)}
+#themes [value=lava] i{background:repeating-radial-gradient(ellipse at -10% 95%,#441411 2px,#ff3501 4px,#ffea5d 6px,#fc5803 7px,#280e12 10px)}
+#themes [value=neon-light] i{background:#160b33;border:2px solid #ffdcfa;box-shadow:0 0 5px 2px #ff1497,inset 0 0 6px 2px #ff1497}

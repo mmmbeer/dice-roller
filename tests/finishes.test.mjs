@@ -18,7 +18,7 @@ async function factory(id){
 }
 
 test('Gem refraction uses only numbered planes and keeps the original tally masks',async()=>{
-  for(const id of ['emerald','ruby','sapphire','amethyst']){
+  for(const id of ['amber','emerald','ruby','sapphire','amethyst']){
     const create=await factory(id)
     for(const side of types){
       const mesh=create(side)
@@ -79,7 +79,7 @@ test('Polished metals follow the edges of every die and preserve the numbered ma
 })
 
 test('Lit cores keep clean labels, cast one pool per die and release it on theme change',async()=>{
-  const plain=await factory('amber')
+  const plain=await factory('crimson')
   for(const id of ['molten-core','stormglass','starfield']){
     const theme=materialById(id),create=await factory(id)
     // Baked surface textures would contaminate the factory digit mask.
@@ -107,7 +107,7 @@ test('Lit cores keep clean labels, cast one pool per die and release it on theme
       assert.equal(mesh.children.filter(child=>child.name==='core-light').length,1)
       assert.equal(mesh.getObjectByName('core-light').material,pool.material)
       mesh.material=plain(side).material
-      applyFinish(mesh,materialById('amber'))
+      applyFinish(mesh,materialById('crimson'))
       assert.equal(mesh.getObjectByName('core-light'),undefined)
     }
   }
@@ -122,7 +122,7 @@ test('Special finishes keep their engravings and light settings on every shape',
     for(const side of types){
       const mesh=create(side),original=mesh.material
       applyFinish(mesh,m)
-      assert.equal(!!mesh.getObjectByName('core-light'),!['leather','leopard','kintsugi','damascus-steel','mother-of-pearl','malachite','tigers-eye','stained-glass','carbon-fiber','petrified-wood','sandstone','celtic','hammered-metal','wicker','cardboard','silk','candy','porcelain','jade','turquoise'].includes(id))
+      assert.equal(!!mesh.getObjectByName('core-light'),!['obsidian','coral','granite','polished-marble','leather','leopard','kintsugi','damascus-steel','mother-of-pearl','malachite','tigers-eye','stained-glass','carbon-fiber','petrified-wood','sandstone','celtic','hammered-metal','wicker','cardboard','silk','candy','porcelain','jade','turquoise'].includes(id))
       for(const {materialIndex:i} of mesh.geometry.groups){
         const mat=mesh.material[i]
         assert.equal(mat.defines.SPECIAL,1)

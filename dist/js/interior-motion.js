@@ -1,6 +1,6 @@
 import {responds,settles,launch,land,advanceResponse} from './finish-motion.js?v=72d40320b98d'
-import {DICE_MATERIALS} from './dice-materials.js?v=b040e751189d'
-import {createRadiance,advanceRadiance,energize} from './radiance.js?v=0e51adc4ccb8'
+import {DICE_MATERIALS} from './dice-materials.js?v=a6eb25fea03b'
+import {createRadiance,advanceRadiance,energize} from './radiance.js?v=f19bb6ef5403'
 
 export const isLiquid=id=>id==='liquid-magic'||id==='brewer'
 const illuminated=new Set(DICE_MATERIALS.filter(m=>m.light).map(m=>m.id))

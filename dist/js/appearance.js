@@ -1,5 +1,5 @@
-import {themeGroups,searchTerms,readFavorites,toggleFavorite} from './theme-catalog.js?v=ee9dae5d4e56'
-import {resolveTray,paint} from './trays.js?v=f0c2fe36ed83'
+import {themeGroups,searchTerms,readFavorites,toggleFavorite} from './theme-catalog.js?v=39513e751362'
+import {resolveTray,paint} from './trays.js?v=66585153fd01'
 const $=id=>document.getElementById(id)
 function swatch(el,m){
   el.dataset.finish=m.finish||m.kind

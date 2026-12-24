@@ -1,3 +1,4 @@
+import {plastics} from './plastic.js?v=e5c93868c462'
 // Each finish has a matching surface, trim, and inlay. Users can also pin any surface.
 const surfaces = [
   ['amber','Amber Glow','#86501e','#30170c','#f7c071','sun'],
@@ -74,7 +75,13 @@ const surfaces = [
   ['soul-trap','Spirit Vault','#501779','#140925','#ffce76','seal','astral'],
   ['porcelain','Cobalt Garden','#345394','#0d193c','#fff8e5','rose'],
   ['jade','Jade Pavilion','#256848','#071f1a','#e9dfab','knot','marble'],
-  ['turquoise','Copper Canyon','#70412a','#230f12','#7eede2','sun','speckles']
+  ['turquoise','Copper Canyon','#70412a','#230f12','#7eede2','sun','speckles'],
+  ['coral','Coral Lagoon','#135a6a','#061e30','#ffb19a','compass'],
+  ['granite','Quarry','#50434a','#19161e','#eabfaf','plain','speckles'],
+  ['polished-marble','Gilded Hall','#263855','#0e1022','#e7c47f','seal','marble'],
+  ['lava','Caldera','#491623','#110910','#ff9e43','corona'],
+  ['neon-light','After Hours','#27104c','#060518','#63faff','circuit'],
+  ...plastics.map(({id,name,center,edge,trim})=>[id,name+' Mat',center,edge,trim,'plain'])
 ]
 export const trays=surfaces.map(([id,name,center,edge,trim,pattern,texture])=>
   ({id,name,center,edge,trim,pattern,texture}))

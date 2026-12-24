@@ -1,3 +1,4 @@
+import {stoneShader} from './stone-finishes.js?v=1602f2b407b5'
 import {collectionShader} from './collection-finishes.js?v=37b4369f1e0f'
 import {fantasyShader} from './fantasy-finishes.js?v=8b984b87a35c'
 // Each variant compiles only its own pattern. Object-space details turn
@@ -16,6 +17,20 @@ export const specialShader=`
   float light=.66+.24*facing+.25*N.y+.1*N.x;
   #if defined(WICKER) || defined(CARDBOARD) || defined(SILK) || defined(CANDY) || defined(SPECTRAL) || defined(SOUL_TRAP) || defined(PORCELAIN) || defined(JADE) || defined(TURQUOISE)
     ${collectionShader}
+  #elif defined(OBSIDIAN) || defined(CORAL) || defined(GRANITE) || defined(POLISHED_MARBLE) || defined(LAVA)
+    ${stoneShader}
+  #elif defined(NEON_LIGHT)
+    // Light an inset tube along each physical face boundary. Its bright
+    // center stays narrow while the surrounding pink glow fades inward.
+    float gap=seamDistance()-.064;
+    float power=.92+.08*sin(glowState.x*2.4)+.14*glowState.y;
+    float tube=strip(gap,.023);
+    float halo=strip(gap,.14);
+    color=vec3(.052,.019,.13)*light+.074*shine;
+    color+=power*(vec3(1.,.019,.45)*(.47*halo+.51*strip(gap,.052))
+                 +vec3(1.,.81,.97)*tube);
+    color+=edge*vec3(.24,.023,.18);
+    ink=mix(vec3(.005,.12,.26),vec3(.54,1.,1.),digit);
   #elif defined(ELECTRONICS)
     // Copper pads and paired circuit traces. Adjacent cells meet at the
     // same terminals, regardless of the 90-degree turn in each cell.
