@@ -113,8 +113,8 @@ test('Lit cores keep clean labels, cast one pool per die and release it on theme
   }
 })
 
-test('Seven special finishes keep their engravings and light settings on every shape',async()=>{
-  for(const id of ['electronics','necromancy','black-hole','sunburst','liquid-magic','leather','radioactive']){
+test('Special finishes keep their engravings and light settings on every shape',async()=>{
+  for(const id of ['electronics','necromancy','black-hole','sunburst','liquid-magic','leather','radioactive','cloud','druid','rainbow','brewer','leopard','opal','tron']){
     const m=materialById(id)
     assert.equal(m.id,id)
     assert.equal(m.kind,'special')
@@ -122,13 +122,13 @@ test('Seven special finishes keep their engravings and light settings on every s
     for(const side of types){
       const mesh=create(side),original=mesh.material
       applyFinish(mesh,m)
-      assert.equal(!!mesh.getObjectByName('core-light'),id!=='leather')
+      assert.equal(!!mesh.getObjectByName('core-light'),!['leather','leopard'].includes(id))
       for(const {materialIndex:i} of mesh.geometry.groups){
         const mat=mesh.material[i]
         assert.equal(mat.defines.SPECIAL,1)
         assert.equal(mat.defines[id.toUpperCase().replaceAll('-','_')],1)
         assert.equal(mat.defines.FACE_COUNT,side===100?10:side)
-        assert.equal(mat.transparent,['necromancy','liquid-magic'].includes(id))
+        assert.equal(mat.transparent,['necromancy','liquid-magic','cloud','brewer'].includes(id))
         assert.equal(mat.uniforms.bevel.value,i?0:1)
         if(i)assert.equal(mat.uniforms.labelMap.value.image,original[i].bumpMap.image)
       }

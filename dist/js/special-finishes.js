@@ -1,3 +1,4 @@
+import {fantasyShader} from './fantasy-finishes.js?v=7e40b8c0f472'
 // Each variant compiles only its own pattern. Object-space details turn
 // with the die. The liquid level and the projected horizon stay in view space.
 export const specialShader=`
@@ -88,7 +89,7 @@ export const specialShader=`
          +vec3(.42,.31,.57)*smoothstep(.79,1.,heat)+.15*shine
          +edge*vec3(.54,.39,.16);
     ink=mix(vec3(1.,.87,.33),vec3(.21,.038,.006),digit);
-  #elif defined(LIQUID_MAGIC)
+  #elif defined(LIQUID_MAGIC) || defined(BREWER)
     // Follow one free surface through the whole die. Bend the viewing ray
     // slightly at each facet, rather than restarting the wave on each face.
     vec3 ray=refract(-V,N,.82);
@@ -101,6 +102,29 @@ export const specialShader=`
     float level=glass.y-wave+.075-.11*x*x;
     float depth=sqrt(max(0.,.74-dot(glass,glass)));
     // The far edge is visible through a curved, translucent band of liquid.
+    #ifdef BREWER
+    // The head rises on impact. Foam follows the same tilted free surface
+    // as the ale, with smaller bubbles rising from beneath the rim.
+    level-=.29;
+    float froth=noise(vec2(x*12.,t*.76))+.35*noise(vec2(x*32.,t));
+    float cap=level-.06*froth;
+    float top=cap-.16-.13*energy-.035*noise(glass*25.);
+    vec2 bubbles=vec2(x+.013*sin(7.*glass.y+t*1.4),glass.y-.31*t)*7.6;
+    float seed=hash(floor(bubbles));
+    vec2 bead=fract(bubbles)-.5+.28*(seed-.5);
+    float ring=strip(length(bead)-.16*seed,.052)*step(.34,seed);
+    float fizz=ring+.8*strip(length(bead+vec2(.055,-.07)),.083);
+    vec3 ale=mix(vec3(.55,.116,.008),vec3(1.,.65,.038),.34+.47*depth+.31*level);
+    ale+=vec3(.99,.73,.23)*(.42*fizz+.22*strip(cap,.14));
+    float pores=noise(glass*51.+.25*t);
+    vec3 foam=mix(vec3(.95,.69,.32),vec3(1.,.997,.9),smoothstep(-.1,.08,cap+.12*pores));
+    vec3 glassColor=vec3(.48,.27,.105)+.11*depth;
+    color=mix(ale,foam,smoothstep(-.035,.012,cap));
+    color=mix(color,glassColor,smoothstep(-.02,.025,top));
+    color=color*(.73+.27*light)+.16*shine+.2*rim+edge*(vec3(.34,.21,.086)+.34*shine);
+    alpha=mix(.94,.44,smoothstep(-.03,.05,top))+.32*edge;
+    ink=mix(vec3(.135,.039,.006),vec3(1.,.97,.82),digit);
+    #else
     float farLevel=level-(.13+.068*sin(4.*x+t*4.))*depth;
     float surface=strip(level,.029);
     float back=strip(farLevel,.024);
@@ -135,6 +159,7 @@ export const specialShader=`
          +.16*shine+rim*vec3(.25,.42,.56)+edge*(vec3(.29,.36,.51)+.31*shine);
     alpha=.83+.17*min(1.,edge+surface+bead+1.-smoothstep(-.08,.06,level));
     ink=mix(vec3(.095,.004,.19),vec3(1.,.97,1.),digit);
+    #endif
   #elif defined(LEATHER)
     // Stitch parallel to the nearest real seam, including on non-triangular faces.
     float distanceToSeam=2.,along=0.;
@@ -174,5 +199,7 @@ export const specialShader=`
     color=mix(color,vec3(.038,.058,.014),trefoil*.54);
     color=mix(color,mix(vec3(.035),vec3(.87,1.,.1),warning),edge);
     ink=mix(vec3(.91,1.,.29),vec3(.034,.046,.012),digit);
+  #else
+    ${fantasyShader}
   #endif
 `

@@ -20,7 +20,9 @@ function setupFullscreen(showHelp){
   document.addEventListener('fullscreenchange',update)
   document.addEventListener('webkitfullscreenchange',update)
   for(const query of [small,launchedFull])query.addEventListener('change',update)
+  let automatic=true
   button.onclick=async()=>{
+    automatic=false
     try{
       if(active())await exit.call(document)
       else await enter.call(root,{navigationUI:'hide'})
@@ -30,6 +32,23 @@ function setupFullscreen(showHelp){
     update()
   }
   update()
+  // Call during the input event. A shake can lack transient user activation.
+  // Leave the first tap eligible in that case, and respect any manual exit.
+  return fromShake=>{
+    if(!automatic||!available||active()||launchedFull.matches)return
+    if(!matchMedia('(pointer: coarse)').matches&&!(small.matches&&navigator.maxTouchPoints>0))return
+    if(fromShake&&navigator.userActivation?.isActive===false)return
+    automatic=false
+    return request(fromShake)
+  }
+  async function request(fromShake){
+    try{
+      await enter.call(root,{navigationUI:'hide'})
+    }catch{
+      if(fromShake)automatic=true
+    }
+    update()
+  }
 }
 
 function waitForActivation(worker){
@@ -118,7 +137,8 @@ export function setupAppMode(){
   }
   $('retryOffline').onclick=saveOffline
   update()
-  setupFullscreen(showHelp)
+  const firstRoll=setupFullscreen(showHelp)
   if(document.readyState==='complete')saveOffline()
   else window.addEventListener('load',saveOffline,{once:true})
+  return firstRoll
 }

@@ -1,30 +1,34 @@
-// Use a single wake-up per idle period. Pointer movement only updates the
-// deadline. No animation runs on the WebGL canvas or the Roll button.
-export function themeHint(button){
+// One timer for both one-shot hints. Movement updates the deadline without
+// starting another timer. Neither hint needs a WebGL redraw.
+export function themeHint(button,hint,shakeReady){
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-  let timer,deadline,lit=false
-  function eligible(){
-    return !document.hidden&&!reduced.matches&&!button.disabled&&
-      button.getAttribute('aria-expanded')!=='true'&&!document.querySelector('dialog[open]')
-  }
+  let timer,started,lit=false,hinted=false
   function check(){
     timer=undefined
-    if(!eligible())return
-    const remaining=deadline-performance.now()
-    if(remaining>0){
-      timer=setTimeout(check,remaining)
+    if(document.hidden||reduced.matches||button.disabled||
+       button.getAttribute('aria-expanded')==='true'||document.querySelector('dialog[open]'))return
+    const elapsed=performance.now()-started
+    if(hint&&!hinted&&elapsed>=3500&&elapsed<4000&&shakeReady()){
+      hint.classList.add('show')
+      hinted=true
+    }
+    if(elapsed<6000){
+      const next=hint&&elapsed<3500?3500:6000
+      timer=setTimeout(check,next-elapsed)
       return
     }
     lit=true
     button.classList.add('glimmer')
   }
   function reset(){
-    if(lit){
-      lit=false
-      button.classList.remove('glimmer')
-    }
-    deadline=performance.now()+6000
-    if(timer===undefined&&!document.hidden&&!reduced.matches)timer=setTimeout(check,6000)
+    if(lit)button.classList.remove('glimmer')
+    if(hinted)hint.classList.remove('show')
+    lit=hinted=false
+    started=performance.now()
+    if(document.hidden||reduced.matches){
+      clearTimeout(timer)
+      timer=undefined
+    }else if(timer===undefined)timer=setTimeout(check,hint?3500:6000)
   }
   for(const event of ['pointerdown','pointerup','pointermove','keydown','wheel','focusin','visibilitychange','close']){
     document.addEventListener(event,reset,{capture:true,passive:true})

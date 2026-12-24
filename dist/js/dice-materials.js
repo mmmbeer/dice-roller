@@ -41,7 +41,14 @@ const SPECIAL = [
   special("sunburst", "Sunburst", "#ff9622", "Solar flares rippling across golden rays", "glass", "solar", "#ffa324"),
   special("liquid-magic", "Liquid Magic", "#ac38cd", "A glowing pink potion that splashes inside turquoise glass", "glass", "potion", "#c349ff"),
   special("leather", "Leather", "#964823", "Chestnut hide with waxed thread", "wood", null, null),
-  special("radioactive", "Radioactive", "#9ace17", "Pulsing green light beneath black hazard markings", "metal", "isotope", "#b6ff16")
+  special("radioactive", "Radioactive", "#9ace17", "Pulsing green light beneath black hazard markings", "metal", "isotope", "#b6ff16"),
+  special("cloud", "Cloud Nine", "#8bbbe6", "Soft clouds drifting inside translucent blue glass", "glass", null, "#9ad6ff"),
+  special("druid", "Druid’s Grove", "#276239", "Climbing vines with unfurling leaves and gold veins", "wood", "shimmer", "#85d44b"),
+  special("rainbow", "Fairy Rainbow", "#eb8cea", "Shimmering rainbow bands that cast a spectrum of light", "glass", "fairy", "#f48bff"),
+  special("brewer", "Brewer’s Dice", "#cf700e", "Bubbling amber ale with a foamy head", "glass", null, "#ff9919"),
+  special("leopard", "Leopard Print", "#cb873f", "Black rosettes on a tawny coat", "plastic", null, null),
+  special("opal", "Opal", "#badde2", "Pearl white stone with flashes of iridescent color", "glass", "comet", "#9eebff"),
+  special("tron", "Tron", "#053449", "Cyan and orange light trails on polished black facets", "metal", "lightning", "#00dfff")
 ]
 
 function special(id,name,color,description,surface,effect,light) {

@@ -214,7 +214,7 @@ test('Shared glowing finishes and their pools bind the current die on both rende
   syncDice(box,[{sides:20},{sides:20}],gold)
   for(const layered of [true,false]){
     box.renderer.capabilities.isWebGL2=layered
-    for(const id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive']){
+    for(const id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive','cloud','rainbow','tron','druid','opal']){
       await refreshMaterials(box,materialById(id))
       const [a,b]=box.diceList
       assert.equal(a.material===b.material,layered)
@@ -224,6 +224,8 @@ test('Shared glowing finishes and their pools bind the current die on both rende
         const pool=die.getObjectByName('core-light')
         pool.material.onBeforeRender(null,null,null,pool.geometry,pool)
         assert.equal(pool.material.uniforms.spill.value,.78*i)
+        assert.equal(!!pool.material.defines.RAINBOW,id==='rainbow')
+        if(id==='rainbow')assert.equal(pool.material.uniforms.phase.value,i)
         const mats=layered?[die.material]:die.material
         for(const mat of mats){
           mat.onBeforeRender(null,null,null,die.geometry,die)

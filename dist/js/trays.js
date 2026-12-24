@@ -31,7 +31,14 @@ const surfaces = [
   ['sunburst','Sunburst','#913a15','#2b0c17','#ffe295','corona','fire'],
   ['liquid-magic','Liquid Magic','#48246e','#10143b','#8df3f5','potion','cloudy.alt'],
   ['leather','Leather','#854627','#2a120e','#edbd82','hide','paper'],
-  ['radioactive','Radioactive','#36421b','#11150b','#d0ff60','hazard','metal']
+  ['radioactive','Radioactive','#36421b','#11150b','#d0ff60','hazard','metal'],
+  ['cloud','High Sky','#39649c','#101e42','#d9f5ff','compass','cloudy.alt'],
+  ['druid','Sacred Grove','#235534','#091d1b','#e7cf79','knot','wood'],
+  ['rainbow','Fairy Ring','#4e2967','#110d2e','#f9ceff','moon','astral'],
+  ['brewer','Oak Barrel','#713c1e','#21100b','#ffcf74','seal','wood'],
+  ['leopard','Savanna','#6e4828','#25120e','#ffd699','hide','paper'],
+  ['opal','Pearl Shell','#485476','#160f2c','#abfff3','rose','marble'],
+  ['tron','Light Grid','#062237','#020611','#00eaff','circuit']
 ]
 export const trays=surfaces.map(([id,name,center,edge,trim,pattern,texture])=>
   ({id,name,center,edge,trim,pattern,texture}))

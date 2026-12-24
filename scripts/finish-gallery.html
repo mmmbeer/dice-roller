@@ -42,7 +42,10 @@ async function run(){
     die.position.set(136*(i-1),0,0)
     faceUp(die,dice[i].sides,dice[i].value,.13)
   })
-  for(const id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive']){
+  const ids=['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive',
+    'cloud','druid','rainbow','brewer','leopard','opal','tron']
+  for(const id of ids){
+    await new Promise(resolve=>requestAnimationFrame(resolve))
     const finish=materialById(id)
     if(finish!==theme)await refreshMaterials(box,finish)
     gallery.appendChild(document.createElement('strong')).textContent=finish.name
@@ -51,7 +54,10 @@ async function run(){
     }
     const frames=new Set()
     for(const dt of [0,box.diceList[0].userData.radiance.next,1.12]){
-      for(const die of box.diceList)advanceRadiance(die.userData.radiance,id,dt,true)
+      for(const die of box.diceList){
+        advanceRadiance(die.userData.radiance,id,dt,true)
+        if(id==='brewer')die.userData.potion={phase:dt,slope:Math.sin(dt*4)*.55,foam:dt*.6}
+      }
       box.renderer.render(box.scene,box.camera)
       if(box.renderer.info.programs.some(p=>p.diagnostics?.runnable===false)){
         throw Error('Shader failed for '+id)
@@ -60,9 +66,9 @@ async function run(){
       frames.add(image)
       gallery.appendChild(document.createElement('img')).src=image
     }
-    if(frames.size!==3)throw Error('Unchanged frames for '+id)
+    if(frames.size!==(finish.light?3:1))throw Error('Unchanged frames for '+id)
   }
-  report.textContent='All seven finishes produced three distinct frames.'
+  report.textContent=ids.length+' finishes rendered. Animated finishes produced three distinct frames.'
 }
 run().catch(error=>report.textContent=error.stack)
 </script>

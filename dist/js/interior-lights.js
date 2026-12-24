@@ -36,7 +36,9 @@ export function lightUniforms(renderer,scene,camera,geometry,die){
     if(s)glowState.value.set(s.phase,s.power,s.strike)
     else glowState.value.set(0,.5,0)
   }else if(spill){
-    spill.value=die.parent?.userData.radiance?.spill??1
+    const state=die.parent?.userData.radiance
+    spill.value=state?.spill??1
+    if(this.uniforms.phase)this.uniforms.phase.value=state?.phase??0
   }
   this.uniformsNeedUpdate=true
 }

@@ -1,8 +1,35 @@
 # Adventurer’s Dice performance review
 
+## Animated dice and idle power, December 23, 2026
+
+Eight materials kept requesting full tray redraws indefinitely after the dice stopped. Starfield, Storm Glass, Molten Core, Electronics, Necromancy, Black Hole, Sunburst and Radioactive all followed the same schedule. The cost increased with the number of dice, including the patches of light on the tray.
+
+### Five minutes with a visible, untouched tray
+
+| Tray | Finish | Redraws in version 26 | Redraws after change | Last redraw after change |
+| --- | --- | ---: | ---: | ---: |
+| 390 × 660, 3 dice | Each of the eight above | 2,571 | 56 | 8.02 s |
+| 390 × 660, 32 dice | Each of the eight above | 1,285 | 20 | 5.02 s |
+| 390 × 660, 3 dice | Liquid Magic | 72 | 47 | 2.35 s |
+| 390 × 660, 32 dice | Liquid Magic | 72 | 29 | 2.42 s |
+| 390 × 660, 3 or 32 dice | Gold | 0 | 0 | None |
+| 1280 × 800, 3 dice | Each of the eight above | 2,571 | 124 | 15.02 s |
+
+Run `node scripts/idle-profile.mjs` with an optional path to a second checkout to reproduce either side of the comparison. The baseline is GitHub commit `5c651f2`. The columns report width, dice count, material, redraw requests by 60 and 300 seconds, last redraw in milliseconds and callbacks still queued. The test drives the production animation scheduler with a virtual 60 Hz clock and excludes the initial layout. All cases finished with zero pending callbacks. These counts measure scheduled work only. They exclude GPU time, battery drain, sensor power and the cost of active throws.
+
+### Changes and remaining power use
+
+- The mobile animation budget is eight seconds, or five with more than ten dice. Desktop budgets are fifteen and eight seconds. The interior slows over the final two seconds, lightning fades and the tray keeps its full-resolution resting frame. A roll, layout change, new material or return to the tray wakes it. Hidden and covered trays stop scheduling interior redraws.
+- On mobile, particles left over after a throw draw at most once every 32 ms. Throw physics and landing values are unchanged. Audio suspends 800 ms after the last sound and completed tally, or immediately on mute or when hidden.
+- Shake detection still needs sensor readings while a playable tray is visible. The app stops listening when hidden, covered or empty and remembers a manual opt-out. The two idle hints run once per idle period using CSS. Neither requires a WebGL frame.
+
+### Hardware follow-up
+
+For a browser check, serve the repository root and open `scripts/idle-render.html`. Keep it visible for both Storm Glass samples. Check for zero further redraws after ten seconds. For battery measurements, compare repeated five-minute idle runs on the same phone at fixed brightness and refresh rate. Test shake on and off separately, then repeat with the app in the background. Record OS energy readings alongside frame counts and check that a subsequent roll restores animation and audio.
+
 ## Material and mobile rendering audit, December 23, 2026
 
-The baseline was GitHub commit `0eac1c0`. Use this section for the current renderer. The earlier tables below describe earlier releases.
+The baseline was GitHub commit `0eac1c0`. The earlier tables below describe earlier releases.
 
 ### Findings and changes
 

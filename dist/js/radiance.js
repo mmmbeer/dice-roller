@@ -13,7 +13,7 @@ export function energize(s,storm){
   if(storm&&s.age-s.last>1.6)s.next=Math.min(s.next,s.age+.2+.82*s.seed)
 }
 
-export function advanceRadiance(s,theme,dt,motion){
+export function advanceRadiance(s,theme,dt,motion,fade=1){
   const storm=theme==='stormglass'
   if(!motion){
     s.phase=5*s.seed
@@ -28,14 +28,15 @@ export function advanceRadiance(s,theme,dt,motion){
   s.power=s.boost
   s.spill=1+.23*s.boost
   if(storm){
-    if(s.age>=s.next){
+    if(fade===1&&s.age>=s.next){
       s.last=s.age
       s.strike=(s.strike+6.83)%31
       s.next=s.age+2.65+1.6*(.5+.5*Math.sin(s.strike*4.7))
     }
     // One quick stroke, then a softer afterglow in the surrounding cloud.
+    if(fade===0)s.last=-10
     const elapsed=s.age-s.last
-    s.power=.66*Math.exp(-elapsed*6)+.34*Math.exp(-elapsed*1.85)
+    s.power=fade*(.66*Math.exp(-elapsed*6)+.34*Math.exp(-elapsed*1.85))
     s.spill=.76+.86*s.power
   }else if(theme==='molten-core'){
     s.spill+=.17*Math.sin(s.phase*2.1)

@@ -310,3 +310,33 @@ test('Natural effects follow the projected d20 outline independently of its top 
     }
   }
 })
+
+test('A 120 Hz phone drains particles at 30 draws per second or less without extending their life',async t=>{
+  const box=await makeBox()
+  syncDice(box,generate({20:1}).dice,theme)
+  box.renderer={capabilities:{isWebGL2:true}}
+  const particles=createDiceParticleSystem(box)
+  let frame,draws=0
+  globalThis.matchMedia=()=>({matches:true})
+  globalThis.requestAnimationFrame=fn=>{frame=fn;return 1}
+  globalThis.cancelAnimationFrame=()=>{frame=null}
+  t.after(()=>{
+    particles.destroy()
+    delete globalThis.requestAnimationFrame
+    delete globalThis.cancelAnimationFrame
+    delete globalThis.matchMedia
+  })
+  particles.begin('comet',1)
+  let now=performance.now()
+  for(let i=0;i<12;i++)particles.tick(now+=20)
+  assert.ok(particles.system.getCount()>0)
+  particles.finish(()=>draws++)
+  for(let i=0;frame&&i<120;i++){
+    const next=frame
+    frame=null
+    next(now+=1000/120)
+  }
+  assert.ok(draws>0&&draws<=30)
+  assert.equal(particles.system,null)
+  assert.equal(frame,null)
+})

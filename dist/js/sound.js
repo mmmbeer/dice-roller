@@ -7,6 +7,16 @@ export {score}
 export function createSound(){
   let ctx,bank,bytes,ready,resuming,enabled=false,turn=0
   const live=new Set()
+  let playing=false,sleepTimer,suspending
+  function suspend(){
+    clearTimeout(sleepTimer)
+    if(!ctx?.suspend||playing||live.size||suspending)return
+    suspending=ctx.suspend().catch(()=>{}).finally(()=>{suspending=null})
+  }
+  function rest(){
+    clearTimeout(sleepTimer)
+    if(ctx?.suspend&&!playing&&!live.size)sleepTimer=setTimeout(suspend,800)
+  }
   function preload(){
     return bytes??=fetch(new URL('../assets/tray.mp3',import.meta.url))
       .then(r=>{if(!r.ok)throw Error('Audio unavailable');return r.arrayBuffer()})
@@ -22,17 +32,20 @@ export function createSound(){
   }
   function unlock(){
     const Audio=globalThis.AudioContext||globalThis.webkitAudioContext
-    if(!enabled||!Audio)return
+    if(!enabled||!Audio||document.hidden)return
     try{
       ctx??=new Audio()
-      if(ctx.state!=='running')resuming=ctx.resume().catch(()=>{})
+      if(ctx.state!=='running'||suspending)resuming=ctx.resume().catch(()=>{})
       decode(ctx)
+      rest()
     }catch{}
   }
   function silence(){
     turn++
     for(const source of live)source.stop()
     live.clear()
+    playing=false
+    suspend()
   }
   function setEnabled(value){
     enabled=value
@@ -59,12 +72,15 @@ export function createSound(){
         panner.pan.value=pan
         gain.connect(panner).connect(ctx.destination)
       }else gain.connect(ctx.destination)
-      source.onended=()=>live.delete(source)
+      source.onended=()=>{if(live.delete(source))rest()}
       source.start(ctx.currentTime+delay,offset,length)
       live.add(source)
     }catch{}
   }
   function begin(dice,tray,count){
+    // A roll can have long quiet gaps between impacts and the tally.
+    playing=true
+    clearTimeout(sleepTimer)
     unlock()
     const id=++turn,start=performance.now()
     let launched=false
@@ -88,7 +104,14 @@ export function createSound(){
       },
       add(...args){
         launched=true
-        cuesForRoll.add(...args)
+        if(ctx?.state==='suspended'&&resuming){
+          resuming.then(()=>{if(id===turn)cuesForRoll.add(...args)})
+        }else cuesForRoll.add(...args)
+      },
+      finish(){
+        if(id!==turn)return
+        playing=false
+        rest()
       }
     }
   }

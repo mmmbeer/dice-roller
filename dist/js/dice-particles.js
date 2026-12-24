@@ -4,7 +4,7 @@ import {
   SphereZone, System, Texture, Vector3D
 } from "../vendor/nebula.js?v=eaec0a7a4e59";
 import {THREE} from "../vendor/three.js?v=16c0398441ea";
-import { particleProfile } from "./dice-particle-profiles.js?v=92bf0e709517";
+import { particleProfile } from "./dice-particle-profiles.js?v=5add221b8ca5";
 
 export function createDiceParticleSystem(box) {
   const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -81,8 +81,16 @@ class DiceParticleSystem {
   // Only particles that outlive the throw need independent frames.
   finish(render) {
     this.emitters.forEach(emitter => emitter.stopEmit());
+    // Once the dice are still, a few fading sparks need not redraw a
+    // high-density tray at the phone's full 90 or 120 Hz refresh rate.
+    const mobile = globalThis.matchMedia?.("(pointer: coarse), (max-width: 600px)").matches;
     const drain = time => {
-      this.tick(time);
+      if (mobile && time - this.lastFrame < 32) {
+        this.frame = requestAnimationFrame(drain);
+        return;
+      }
+      if (time - this.lastFrame > 1000 || document.hidden) this.clear();
+      else this.tick(time);
       render();
       if (this.system) this.frame = requestAnimationFrame(drain);
     };

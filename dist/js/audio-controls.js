@@ -1,4 +1,4 @@
-import {createSound} from './sound.js?v=c02e5d25491b'
+import {createSound} from './sound.js?v=256b50dfc46b'
 
 export function audioControls(button,sound,save){
   const audio=createSound()
@@ -10,9 +10,12 @@ export function audioControls(button,sound,save){
   }
   setAudio(sound)
   button.onclick=()=>{setAudio(!sound);if(sound)audio.unlock();save('sound',sound?'on':'off')}
-  // Unlock on a gesture, including the button that enables motion controls.
-  document.addEventListener('pointerdown',audio.unlock)
-  document.addEventListener('keydown',audio.unlock)
+  // Ordinary rolls unlock during the roll gesture itself. Prime audio when
+  // enabling shake so a later motion event can resume the same context.
+  const shake=document.getElementById('shake')
+  shake?.addEventListener('click',()=>{
+    if(shake.getAttribute('aria-pressed')!=='true')audio.unlock()
+  },{capture:true})
   document.addEventListener('visibilitychange',()=>{if(document.hidden)audio.silence()})
   return audio
 }
