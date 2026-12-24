@@ -280,7 +280,7 @@ noscript{padding:0 20px;text-align:center}
 #themes [value=brewer] i{background:radial-gradient(circle at 36% 56%,#fff9bc 5%,transparent 8%),radial-gradient(circle at 65% 73%,#fffab9 4%,transparent 7%),linear-gradient(170deg,#fff 12%,#ffe5ab 31%,#faa512 34%,#a83b00)}
 #themes [value=leopard] i{background:radial-gradient(ellipse,#99501a 13%,#20120b 18% 38%,transparent 43%) 0 0/10px 9px,radial-gradient(circle,#271709 19%,#e9ad55 22%) 4px 4px/10px 9px}
 #themes [value=opal] i{background:radial-gradient(at 66% 27%,white,transparent 43%),conic-gradient(#78ffe0,#a496fb,#ffb1c6,#fff0b7,#8fe6ff,#f9acff,#78ffe0)}
-#themes [value=tron] i{background:linear-gradient(135deg,#041321 41%,#55faff 42% 48%,#031325 49% 62%,#ff9439 63% 68%,#051326 69%);border:1px solid #50f6ff;box-shadow:0 0 5px #07b7fd}
+#themes [value=tron] i{background:linear-gradient(135deg,#040c21 32%,#1463ff 35% 43%,#061025 46% 55%,#ff0d24 58% 66%,#050a1b 69%);border:1px solid #397aff;box-shadow:0 0 5px #1463ff}
 #tray[data-pattern=circuit] #felt:before{content:"";position:absolute;inset:0;background:linear-gradient(#5ff3ff0b 1px,transparent 1px),linear-gradient(90deg,#5ff3ff0b 1px,transparent 1px);background-size:30px 30px}
 #tray[data-pattern=hide] #felt:before{content:"";position:absolute;inset:11px;border:2px dashed #f7c7857a;border-radius:22px;box-shadow:0 0 0 4px #210d064d,inset 0 0 0 3px #210d064d}
 #tray[data-pattern=orbit] #felt{background:radial-gradient(ellipse at center,#060410 0 12%,#44205670 23%,transparent 48%),var(--texture) center/cover,radial-gradient(ellipse,var(--center),var(--edge));background-blend-mode:normal,soft-light,normal}
@@ -386,3 +386,31 @@ body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-ar
   25%,65%{transform:translateX(-2px) rotate(-13deg)}
   45%,85%{transform:translateX(2px) rotate(13deg)}
 }
+
+#themes [value=dragons-eye] i{background:radial-gradient(ellipse 11% 42%,#0d0703 80%,transparent),radial-gradient(circle,transparent 22%,#ff8514a1 55%,#321011 70%),repeating-conic-gradient(#ffdf52 0 5deg,#e77100 8deg 11deg)}
+#themes [value=clockwork] i{background:radial-gradient(circle,#412314 11%,#ffdb76 13% 22%,#4c280a 24% 35%,#ebaf4d 37% 48%,transparent 50% 61%,#1d1310 63%),repeating-conic-gradient(#ffbe45 0 14deg,#2c160c 15deg 30deg)}
+#themes [value=frostbite] i{background:linear-gradient(55deg,transparent 43%,white 45% 48%,transparent 50%),repeating-conic-gradient(from 18deg at 57% 43%,#addfff,#3a91c8 45deg,#ecffff 48deg)}
+#themes [value=quicksilver] i{background:radial-gradient(ellipse at 35% 28%,white,#7498bf 32%,#19213e 40%,#c3d6ea 49%,#fefeff 61%,#303548 76%,#9aa9bc)}
+#themes [value=kintsugi] i{background:linear-gradient(37deg,transparent 33%,#ab6c07 34%,#ffdc61 40%,transparent 41%),linear-gradient(119deg,#f8eedc 48%,#be8a24 49%,#ffda56 55%,#203d8f 56%)}
+#themes [value=sakura] i{background:radial-gradient(ellipse 24% 32% at 30% 36%,#fffafa 78%,transparent),radial-gradient(ellipse 27% 20% at 68% 68%,#dd316f 78%,transparent),linear-gradient(140deg,#ff81b1,#ffe2e7)}
+#themes [value=arcane-runes] i{background:linear-gradient(90deg,transparent 44%,#b799ff 45% 55%,transparent 56%),radial-gradient(circle,#2b153e 39%,#f8c5ff 42%,#8845de 51%,#211035 59%)}
+#themes [value=mimic] i{background:conic-gradient(from 156deg at 50% 66%,#fff0ce 48deg,transparent 49deg) 0 0/7px 10px,linear-gradient(#86401f 22%,#fabc54 23% 31%,#330719 32% 69%,#fabc54 70% 78%,#743217 79%)}
+#themes [value=damascus-steel] i{background:repeating-radial-gradient(ellipse at -10% 125%,#242e40 0 2px,#aebdca 3px,#4b596e 4px,#192234 5px)}
+#themes [value=mother-of-pearl] i{background:linear-gradient(145deg,#b2dcef,#fff8da 29%,#efbddc 47%,#c1f4eb 72%,#eee5ff 90%)}
+#themes [value=malachite] i{background:repeating-radial-gradient(ellipse at 28% 69%,#023e32 0 2px,#39b876 3px,#b0f5b5 4px,#085d38 5px)}
+#themes [value=tigers-eye] i{background:linear-gradient(111deg,#301105,#a8500d 29%,#fdbf42 48%,#fff1a9 52%,#ba5107 69%,#421606)}
+#themes [value=blood-moon] i{background:radial-gradient(circle,#100613 34%,#fa1435 39%,#a00721 46%,#15071b 67%)}
+#themes [value=void-rift] i{background:linear-gradient(121deg,#0c0625 28%,#8439ff 39%,#fee4ff 41%,#7425ca 43%,#ec80fa 56%,#6a25ff 57%,#160b2c 73%)}
+#themes [value=phoenix] i{background:repeating-linear-gradient(57deg,transparent 0 3px,#ffca46 4px,transparent 5px),linear-gradient(#3d1622,#f75103 62%,#681a00)}
+#themes [value=ocean-depths] i{background:radial-gradient(circle at 65% 36%,transparent 12%,#bcfcff 14%,transparent 19%),radial-gradient(circle at 31% 67%,transparent 6%,#96f8ff 8%,transparent 12%),linear-gradient(165deg,#5bede6,#006cb2,#031344)}
+#themes [value=dragon-hoard] i{background:radial-gradient(circle at 68% 34%,#57eab8 0 11%,#04715b 12% 19%,transparent 20%),radial-gradient(circle,#fff6af 0 14%,#ffb721 21% 42%,#a45105 43% 51%,#6d3006 52%) 0 0/11px 10px}
+#themes [value=stained-glass] i{background:radial-gradient(circle,#ffc849 0 16%,#130f24 18% 23%,transparent 25% 49%,#130f24 50% 58%,transparent 59%),repeating-conic-gradient(#151424 0 7deg,#045ce6 8deg 45deg,#131524 46deg 53deg,#ef2450 54deg 90deg,#161424 91deg 98deg,#00c69b 99deg 135deg,#171427 136deg 143deg,#a438e9 144deg 180deg)}
+#themes [value=carbon-fiber] i{background:linear-gradient(120deg,#02081480,transparent 48%,#02081499),repeating-conic-gradient(from 20deg,#627589 0 90deg,#141b29 91deg 180deg) 0 0/7px 7px}
+#themes [value=holographic-foil] i{background:repeating-linear-gradient(57deg,#faffff55 0 1px,transparent 1px 3px),linear-gradient(125deg,#c442e8,#78baff,#99ffef,#fff8bc,#ff99f0,#796dfa)}
+#themes [value=petrified-wood] i{background:repeating-radial-gradient(ellipse at 25% 70%,#662817 0 2px,#e69a3f 3px,#7a4530 4px,#ffcf90 5px,#693524 6px)}
+#themes [value=sandstone] i{background:linear-gradient(#703816,#703816) center 60%/55% 2px no-repeat,linear-gradient(#703816,#703816) center 78%/2px 39% no-repeat,radial-gradient(ellipse at 50% 36%,transparent 12%,#703816 13% 20%,transparent 22%),linear-gradient(35deg,#b6793b,#f9d797)}
+#themes [value=ooze] i{background:radial-gradient(ellipse at 26% 12%,#14efaf 0 24%,transparent 27%),radial-gradient(ellipse at 72% 5%,#14efaf 0 15%,transparent 18%),radial-gradient(ellipse at 49% 95%,#63ffb5,#04ae8f 30%,#01242f 34%)}
+#themes [value=noxious] i{background:radial-gradient(ellipse at 35% 83%,#eaff35,#96b323 21%,transparent 56%),radial-gradient(circle at 90% 29%,#c5ed29,transparent 46%),linear-gradient(42deg,#994ec3,#251133)}
+#themes [value=celtic] i{background:radial-gradient(ellipse at 33% 50%,transparent 24%,#ffc962 26% 32%,transparent 34%),radial-gradient(ellipse at 67% 50%,transparent 24%,#ffd26e 26% 32%,transparent 34%),#00422b}
+#themes [value=hammered-metal] i{background:radial-gradient(ellipse at 35% 24%,#455267,#82919d 36%,#e4e7eb 65%,#586371 72%) 0 0/8px 7px}
+#themes [value=hell] i{background:radial-gradient(ellipse at 50% 118%,#ffe95a,#ff5412 33%,transparent 60%),repeating-conic-gradient(from -28deg at 50% 125%,#fd3201 0 11deg,#72050c 17deg,#26060d 27deg)}

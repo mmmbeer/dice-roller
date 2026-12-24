@@ -1,5 +1,6 @@
-import {DICE_MATERIALS} from './dice-materials.js?v=2f951bbe7f87'
-import {createRadiance,advanceRadiance,energize} from './radiance.js?v=b67ece95673d'
+import {responds,settles,launch,land,advanceResponse} from './finish-motion.js?v=a3338f3f8247'
+import {DICE_MATERIALS} from './dice-materials.js?v=67369d69ef53'
+import {createRadiance,advanceRadiance,energize} from './radiance.js?v=0e51adc4ccb8'
 
 export const isLiquid=id=>id==='liquid-magic'||id==='brewer'
 const illuminated=new Set(DICE_MATERIALS.filter(m=>m.light).map(m=>m.id))
@@ -80,7 +81,8 @@ export function interiorMotion(box,reduced,redraw,picker){
     previous=performance.now()
     if(!isLiquid(theme)){
       if(theme)for(const die of dice){
-        if(die.userData.radiance)energize(die.userData.radiance,theme==='stormglass')
+        energize(die.userData.radiance??=createRadiance(die.id),theme==='stormglass')
+        if(responds(theme))launch(die,theme)
       }
       return
     }
@@ -91,7 +93,8 @@ export function interiorMotion(box,reduced,redraw,picker){
     }
     return sample
   }
-  function end(){
+  function end(moving=[],result){
+    if(responds(theme))moving.forEach((die,i)=>land(die,result?.dice[result.change?.mesh??i]))
     active=false
     if(theme)wake()
   }
@@ -101,6 +104,7 @@ export function interiorMotion(box,reduced,redraw,picker){
       theme=next
       wake()
       for(const die of box.diceList){
+        delete die.userData.response
         delete die.userData.potion
         delete die.userData.radiance
       }
@@ -116,7 +120,8 @@ export function interiorMotion(box,reduced,redraw,picker){
     const fade=Math.max(0,Math.min(1,left/2000))
     const elapsed=Math.min(dt,.6)*fade
     if(motion&&theme==='starfield')starTime+=elapsed
-    let rippling=false
+    const reactive=responds(theme)
+    let rippling=false,responding=false
     for(let i=0;i<box.diceList.length;i++){
       const die=box.diceList[i]
       if(theme==='starfield'){
@@ -126,6 +131,8 @@ export function interiorMotion(box,reduced,redraw,picker){
       if(!isLiquid(theme)){
         const glow=die.userData.radiance??=createRadiance(die.id,i)
         advanceRadiance(glow,theme,elapsed,motion,fade)
+        if(theme==='dragons-eye')glow.strike=motion?fade:0
+        if(reactive&&(motion||reduced.matches)&&advanceResponse(die,theme,Math.min(dt,.6),motion,left<=0))responding=true
         continue
       }
       let s=die.userData.potion
@@ -144,7 +151,7 @@ export function interiorMotion(box,reduced,redraw,picker){
       }
       if(!s.settled)rippling=true
     }
-    if(!motion||!box.diceList.length||left<=0||(!rippling&&isLiquid(theme))){
+    if(!motion||!box.diceList.length||left<=0||(!responding&&settles(theme))||(!rippling&&isLiquid(theme))){
       idleDelay=0
       cancel()
       return

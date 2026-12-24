@@ -214,7 +214,7 @@ test('Shared glowing finishes and their pools bind the current die on both rende
   syncDice(box,[{sides:20},{sides:20}],gold)
   for(const layered of [true,false]){
     box.renderer.capabilities.isWebGL2=layered
-    for(const id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive','cloud','rainbow','tron','druid','opal']){
+    for(const id of ['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive','cloud','rainbow','tron','druid','opal','holographic-foil','ooze','noxious','hell']){
       await refreshMaterials(box,materialById(id))
       const [a,b]=box.diceList
       assert.equal(a.material===b.material,layered)
@@ -236,4 +236,68 @@ test('Shared glowing finishes and their pools bind the current die on both rende
       }
     }
   }
+})
+
+test('A single instanced light mesh tracks changing finishes, held dice and empty trays',async()=>{
+  const {createTrayLights}=await import('../dist/js/tray-lights.js')
+  const box=await setup()
+  box.trayLights=createTrayLights(box.scene)
+  const mesh=box.scene.getObjectByName('tray-lights')
+  const {centerSize,energy}=mesh.geometry.attributes
+  assert.equal(mesh.material.depthWrite,false)
+  assert.equal(mesh.visible,false)
+  const dice=generate({20:32}).dice
+  syncDice(box,dice,gold)
+  let i=0
+  for(const die of box.diceList){
+    die.position.set(i,2*i,31-i)
+    die.userData.radiance={phase:i,spill:.5+i/64}
+    i++
+  }
+  for(const id of ['cloud','druid','rainbow','brewer','leopard','opal','tron',
+    'stained-glass','carbon-fiber','holographic-foil','petrified-wood','sandstone','ooze','noxious','celtic','hammered-metal','hell']){
+    const theme=materialById(id)
+    await refreshMaterials(box,theme)
+    box.trayLights.update(box.diceList,theme)
+    assert.ok(box.diceList.every(d=>!d.getObjectByName('core-light')))
+    assert.equal(mesh.visible,!!theme.light)
+    assert.equal(mesh.geometry.instanceCount,theme.light?32:0)
+    if(!theme.light)continue
+    assert.equal(!!mesh.material.defines.RAINBOW,id==='rainbow')
+    for(let j=0;j<32;j++){
+      const k=31-j
+      assert.equal(centerSize.getX(j),k)
+      assert.equal(centerSize.getY(j),2*k)
+      assert.equal(centerSize.getZ(j),31-k)
+      assert.equal(energy.getX(j),.5+k/64)
+      assert.equal(energy.getY(j),id==='rainbow'?k:0)
+    }
+  }
+  // Establish a fixed baseline after changing themes. The idle update
+  // should only upload brightness when a die's light changes.
+  const theme=materialById('tron')
+  await refreshMaterials(box,theme)
+  box.trayLights.update(box.diceList,theme)
+  const positions=centerSize.version,brightness=energy.version
+  box.trayLights.update(box.diceList,theme,false)
+  assert.equal(energy.version,brightness)
+  box.diceList[0].userData.radiance.spill=.125
+  box.trayLights.update(box.diceList,theme,false)
+  assert.equal(energy.version,brightness+1)
+  assert.equal(energy.getX(31),.125)
+  assert.equal(centerSize.version,positions)
+  box.diceList[0].position.z=999
+  box.trayLights.update(box.diceList,theme)
+  assert.equal(mesh.geometry.instanceCount,31)
+  assert.equal(centerSize.getX(30),1)
+  syncDice(box,dice.slice(0,1),theme)
+  box.trayLights.update(box.diceList,theme)
+  assert.equal(mesh.visible,false)
+  box.diceList[0].position.z=0
+  box.trayLights.update(box.diceList,theme)
+  assert.equal(mesh.geometry.instanceCount,1)
+  syncDice(box,[],theme)
+  box.trayLights.update(box.diceList,theme)
+  assert.equal(mesh.visible,false)
+  assert.equal(box.scene.children.filter(c=>c.name==='tray-lights').length,1)
 })

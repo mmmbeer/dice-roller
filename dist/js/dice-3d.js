@@ -1,11 +1,12 @@
-import {interiorMotion} from './interior-motion.js?v=a67f982b4b1a'
+import {createTrayLights} from './tray-lights.js?v=fc26e94b4d1d'
+import {interiorMotion} from './interior-motion.js?v=06e6fad9616f'
 import {motionResolution} from './motion-resolution.js?v=36158f8d8f4a'
 import {DiceBox} from '../vendor/dice-box.js?v=9f6a89edb441'
-import {diceTheme,materialById} from './dice-materials.js?v=2f951bbe7f87'
-import {dieControls} from './die-controls.js?v=aa5edc790b48'
+import {diceTheme,materialById} from './dice-materials.js?v=67369d69ef53'
+import {dieControls} from './die-controls.js?v=868085b91dfc'
 import {faceStamp} from './face-light.js?v=8d232088dcfc'
 import {simulateThrow} from './throw-physics.js?v=61a8ffdffcb6'
-import {limitFaceTextures,syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=6c3e228dd3dc'
+import {limitFaceTextures,syncDice,prepareBodies,refreshMaterials} from './dice-pool.js?v=eb543ba17018'
 import {layout,switchArea,gridPosition,reuseWalls} from './tray-layout.js?v=a1e97983120d'
 import {faceUp,landingFace,groupTargets,individualTarget,settleDice} from './dice-landing.js?v=870100fe1ed1'
 
@@ -38,6 +39,7 @@ export function createDiceTray(container,theme,select){
     renderer.shadowMap.autoUpdate=false
     if(moved)renderer.shadowMap.needsUpdate=true
     interiors.update(appearance.id,rolling||!!particles?.system)
+    box.trayLights?.update(box.diceList,appearance,moved)
     renderer.render(box.scene,box.camera)
   }
   let motion,particles,loading
@@ -49,6 +51,7 @@ export function createDiceTray(container,theme,select){
   }
   let work=box.initialize().then(()=>{
     box.renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+    if(box.renderer.capabilities.isWebGL2)box.trayLights=createTrayLights(box.scene)
     container.dataset.renderer='webgl'
     loadEffects()
   })
@@ -75,7 +78,9 @@ export function createDiceTray(container,theme,select){
   function present(result,busy,preview){
     current=result
     disabled=busy
-    if(!preview)controls.draw(current,disabled)
+    if(preview){
+      for(const die of box.diceList)delete die.userData.response
+    }else controls.draw(current,disabled)
   }
   async function show(dice){
     await work
@@ -111,7 +116,7 @@ export function createDiceTray(container,theme,select){
     },moving,impact,faces,interiors.begin(moving))
     if(shake)motion=flight
     try{await flight.done}finally{
-      interiors.end()
+      interiors.end(moving,current)
       motion=null
       if(shake)switchArea(box,container,false)
     }

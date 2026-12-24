@@ -1,3 +1,4 @@
+import {workshopShader} from './workshop-finishes.js?v=73e2c46336f1'
 // Patterns share the face basis, lighting and engraving mask in special-finishes.
 // Keep each finish behind its own define so unused patterns cost no GPU work.
 export const fantasyShader=`
@@ -109,17 +110,24 @@ export const fantasyShader=`
     color+=.23*shine+rim*.13+edge*(vec3(.21,.25,.26)+.19*shine);
     ink=mix(vec3(.99,.99,1.),vec3(.115,.065,.215),digit);
   #elif defined(TRON)
+    // The angle around each face wraps continuously past the last corner.
+    // Only the distance to the true hull edge lights up, including on a d12.
     float seam=seamDistance();
-    float lane=dot(pos,vec3(.88,-.65,.55));
-    float packet=strip(fract(.64*lane-glowState.x*.57)-.5,.157);
-    vec3 cyan=vec3(.015,.84,1.);
-    vec3 orange=vec3(1.,.385,.042);
-    float trim=strip(seam-.084,.015)*(1.-bevel);
-    float trail=strip(seam-.084,.059)*(1.-bevel);
-    vec3 rail=mix(cyan,orange,step(.36,axis.x+.5*axis.z));
-    color=vec3(.009,.022,.048)*light+.042*shine;
-    color+=rail*(trim*(.65+.55*packet)+trail*(.12+.38*packet));
-    color+=cyan*(.7*edge+.2*strip(seam,.095))+edge*(.3*packet+.14*shine);
-    ink=mix(vec3(.002,.028,.054),vec3(.72,1.,1.),digit);
+    float turn=atan(face.y,face.x+.000001)*.15915494;
+    float clock=glowState.x*.32+dot(axis,vec3(.31,.17,.23));
+    vec2 arc=fract(vec2(turn-clock,turn-clock+.5)+.5)-.5;
+    vec2 head=1.-smoothstep(vec2(.009),vec2(.055),abs(arc));
+    vec2 tail=(1.-smoothstep(vec2(.0),vec2(.22),abs(arc)))*step(arc,vec2(0.));
+    vec2 gap=abs(vec2(seam)-vec2(.033,.079));
+    vec2 rail=(1.-bevel)*(1.-smoothstep(vec2(.008),vec2(.019),gap));
+    vec2 glow=(1.-bevel)*(1.-smoothstep(vec2(.0),vec2(.052),gap));
+    vec2 intensity=rail*(.86+.48*tail)+glow*(.22+.46*tail+.85*head);
+    vec3 blue=vec3(.027,.34,1.),red=vec3(1.,.028,.074);
+    color=vec3(.008,.016,.044)*light+.046*shine+.25*edge*blue;
+    color+=blue*intensity.x+red*intensity.y;
+    color+=vec3(1.,.99,1.)*dot(head,rail*.96+glow*.31);
+    ink=mix(vec3(.005,.013,.045),vec3(.85,.94,1.),digit);
+  #else
+    ${workshopShader}
   #endif
 `

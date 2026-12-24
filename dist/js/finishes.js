@@ -1,12 +1,16 @@
-import {constellation,lightUniforms} from './interior-lights.js?v=73c67733a88a'
+import {responds} from './finish-motion.js?v=a3338f3f8247'
+import {constellation,lightUniforms} from './interior-lights.js?v=9d8f820ecd57'
 import {addEdgeDistances} from './edge-distances.js?v=9e82e6670b31'
 import {faceLayers} from './face-layers.js?v=b801454d8907'
-import {vertexShader,fragmentShader} from './finish-shaders.js?v=4d6ec2965256'
-import {setLightPool} from './core-light.js?v=a82d39f10a3f'
+import {vertexShader,fragmentShader} from './finish-shaders.js?v=63b3a3fa98e4'
+import {setLightPool} from './tray-lights.js?v=fc26e94b4d1d'
 import {THREE as T} from '../vendor/three.js?v=16c0398441ea'
 
-// Use the planes of the actual numbered faces, not the narrow bevel triangles.
-// Plane distances are expressed in units of the die's bounding radius.
+const translucent=new Set([
+  'stormglass','starfield','necromancy','liquid-magic','brewer','cloud','dragons-eye',
+  'frostbite','sakura','phoenix','ocean-depths','dragon-hoard','stained-glass','ooze','noxious'
+])
+// Use the numbered faces to measure distances in units of the bounding radius.
 const shapes=new WeakMap()
 export function facePlanes(geometry){
   if(shapes.has(geometry))return shapes.get(geometry)
@@ -27,9 +31,9 @@ export function facePlanes(geometry){
   return shape
 }
 
-export function applyFinish(mesh,theme,layered=false){
+export function applyFinish(mesh,theme,layered=false,batchLights=false){
   const jewel=theme.kind==='gem'
-  setLightPool(mesh,theme)
+  if(!batchLights)setLightPool(mesh,theme)
   const special=theme.kind==='special'
   if(!special&&!theme.light&&!jewel&&theme.kind!=='metal'&&theme.id!=='verdigris')return
   const {planes,radius}=facePlanes(mesh.geometry)
@@ -47,8 +51,13 @@ export function applyFinish(mesh,theme,layered=false){
   if(theme.finish==='rust')defines.RUST=1
   if(special||jewel||defines.POLISHED||defines.CORE)defines.FACE_COUNT=planes.length
   const materials=mesh.material
-  const transparent=jewel||!!(defines.STORM||defines.STARFIELD||defines.NECROMANCY||defines.LIQUID_MAGIC||defines.BREWER||defines.CLOUD)
+  const transparent=jewel||translucent.has(theme.id)
   const interior={}
+  if(responds(theme.id)){
+    defines.RESPONSIVE=1
+    interior.contactState={value:new T.Vector4(0,0,4,0)}
+    interior.landingState={value:new T.Vector4()}
+  }
   if(defines.STARFIELD)interior.starPoints={value:constellation(planes)}
   if(defines.LIQUID_MAGIC||defines.BREWER)interior.liquid={value:new T.Vector3()}
   if(theme.light&&!defines.STARFIELD&&!interior.liquid){

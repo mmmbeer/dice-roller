@@ -13,10 +13,11 @@
 <p id="report">Rendering…</p>
 <script type="module">
 import {DiceBox} from './vendor/dice-runtime.js'
-import {materialById,diceTheme} from './js/dice-materials.js'
+import {DICE_MATERIALS,materialById,diceTheme} from './js/dice-materials.js'
 import {syncDice,refreshMaterials,limitFaceTextures} from './js/dice-pool.js'
 import {faceUp} from './js/dice-landing.js'
 import {reuseWalls} from './js/tray-layout.js'
+import {responds,advanceResponse} from './js/finish-motion.js'
 import {createRadiance,advanceRadiance} from './js/radiance.js'
 
 const gallery=document.querySelector('#gallery')
@@ -42,21 +43,23 @@ async function run(){
     die.position.set(136*(i-1),0,0)
     faceUp(die,dice[i].sides,dice[i].value,.13)
   })
-  const ids=['stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive',
-    'cloud','druid','rainbow','brewer','leopard','opal','tron']
+  const ids=DICE_MATERIALS.filter(m=>m.kind==='special'||m.id==='stormglass'||m.id==='molten-core')
+    .map(m=>m.id)
   for(const id of ids){
     await new Promise(resolve=>requestAnimationFrame(resolve))
     const finish=materialById(id)
     if(finish!==theme)await refreshMaterials(box,finish)
     gallery.appendChild(document.createElement('strong')).textContent=finish.name
     for(const die of box.diceList){
+      delete die.userData.response
       die.userData.radiance=createRadiance(17)
     }
     const frames=new Set()
     for(const dt of [0,box.diceList[0].userData.radiance.next,1.12]){
       for(const die of box.diceList){
+        if(responds(id))advanceResponse(die,id,dt,true,false)
         advanceRadiance(die.userData.radiance,id,dt,true)
-        if(id==='brewer')die.userData.potion={phase:dt,slope:Math.sin(dt*4)*.55,foam:dt*.6}
+        if(id==='brewer'||id==='liquid-magic')die.userData.potion={phase:dt,slope:Math.sin(dt*4)*.55,foam:dt*.6}
       }
       box.renderer.render(box.scene,box.camera)
       if(box.renderer.info.programs.some(p=>p.diagnostics?.runnable===false)){

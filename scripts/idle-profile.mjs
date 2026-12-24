@@ -65,8 +65,9 @@ export function idleHarness(factory,{id='stormglass',count=3,width=390,height=66
 if(resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const root=resolve(process.argv[2]||'.')
   const {interiorMotion}=await import(pathToFileURL(resolve(root,'dist/js/interior-motion.js')))
+  const {DICE_MATERIALS}=await import(pathToFileURL(resolve(root,'dist/js/dice-materials.js')))
   for(const [count,width,height] of [[3,390,660],[32,390,660],[3,1280,800]]){
-    for(const id of ['starfield','stormglass','molten-core','electronics','necromancy','black-hole','sunburst','radioactive','liquid-magic','gold']){
+    for(const {id} of DICE_MATERIALS){
       const run=idleHarness(interiorMotion,{id,count,width,height})
       try{
         run.advance(60000)

@@ -14,6 +14,7 @@
 <script type="module">
 import {DiceBox} from './vendor/dice-runtime.js'
 import {diceTheme,materialById} from './js/dice-materials.js'
+import {createTrayLights} from './js/tray-lights.js'
 import {interiorMotion} from './js/interior-motion.js'
 import {limitFaceTextures,syncDice} from './js/dice-pool.js'
 import {layout,gridPosition,reuseWalls} from './js/tray-layout.js'
@@ -39,6 +40,7 @@ function paint(initial){
   box.renderer.shadowMap.needsUpdate=initial
   box.renderer.info.reset()
   motion.update(theme.id)
+  box.trayLights?.update(box.diceList,theme,initial)
   box.renderer.render(box.scene,box.camera)
 }
 function draw(){
@@ -70,6 +72,7 @@ async function sample(count){
 }
 async function run(){
   await box.initialize()
+  if(box.renderer.capabilities.isWebGL2)box.trayLights=createTrayLights(box.scene)
   box.renderer.setPixelRatio(2)
   box.renderer.info.autoReset=false
   box.renderer.shadowMap.autoUpdate=false

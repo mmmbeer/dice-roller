@@ -3,13 +3,13 @@ import {themeHint} from './theme-hint.js?v=c41f7e674d4d'
 import {createHistory} from './roll-history.js?v=7970cf131fbd'
 import {tally} from './tally.js?v=aa44ee405b2c'
 import {setupShake} from './shake.js?v=1a558723903a'
-import {notation,generate,urlCounts,reroll} from './roll.js?v=0911e04816d4'
+import {notation,generate,urlCounts,reroll} from './roll.js?v=011aec811261'
 import {frame} from './ornament.js?v=aa8408b60a2d'
-import {appearance} from './appearance.js?v=4bcd77f6c37d'
-import {openingMaterial} from './dice-materials.js?v=2f951bbe7f87'
-import {createDiceTray} from './dice-3d.js?v=1639170f891d'
+import {appearance} from './appearance.js?v=478074560fe0'
+import {openingMaterial} from './dice-materials.js?v=67369d69ef53'
+import {createDiceTray} from './dice-3d.js?v=ec737f17a58f'
 import {audioControls} from './audio-controls.js?v=e4f7f4335bed'
-import {countControls} from './count-controls.js?v=672062b1e381'
+import {countControls} from './count-controls.js?v=29d2bfc83bcc'
 
 const $=id=>document.getElementById(id)
 const enterOnRoll=$('installDialog')&&setupAppMode()

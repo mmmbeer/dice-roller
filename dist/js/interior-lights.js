@@ -32,6 +32,11 @@ export function lightUniforms(renderer,scene,camera,geometry,die){
     if(state)liquid.value.set(state.phase,state.slope,state.foam)
     else liquid.value.set(0,0,0)
   }else if(glowState){
+    if(this.uniforms.contactState){
+      const r=die.userData.response
+      this.uniforms.contactState.value.set(r?.x??0,r?.y??0,r?.elapsed??4,r?.hit??0)
+      this.uniforms.landingState.value.set(r?.landed??4,r?.critical??0,r?.turn??0,r?.speed??0)
+    }
     const s=die.userData.radiance
     if(s)glowState.value.set(s.phase,s.power,s.strike)
     else glowState.value.set(0,.5,0)

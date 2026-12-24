@@ -1,6 +1,4 @@
-import {spectrumShader} from './prism.js?v=6f90f7925fc9'
-import {count,lightUniforms} from './interior-lights.js?v=73c67733a88a'
-import {THREE as T} from '../vendor/three.js?v=16c0398441ea'
+import {count} from './interior-lights.js?v=9d8f820ecd57'
 
 // Sparse point stars with a small halo and diffraction spikes on the brightest.
 export const starsShader=`
@@ -145,63 +143,3 @@ export const coreShader=`
     vec3 ink=mix(vec3(.094,.026,.008),vec3(1.,.96,.79),digit);
   #endif
 `
-
-// A single translucent patch per die lets the core cast color on the tray.
-// Share both the plane and materials. Vary intensity without adding scene lights.
-const patches=new Map()
-let plane
-export function setLightPool(mesh,{id,light:source}){
-  const old=mesh.getObjectByName('core-light')
-  if(old)mesh.remove(old)
-  if(!source)return
-  const fairy=id==='rainbow'
-  if(!patches.has(id)){
-    plane??=new T.PlaneGeometry(2,2)
-    patches.set(id,new T.ShaderMaterial({
-      defines:fairy?{RAINBOW:1}:{},
-      uniforms:{tone:{value:new T.Color(source)},spill:{value:1},phase:{value:0}},
-      transparent:true,depthWrite:false,
-      vertexShader:`
-        varying vec2 point;
-        varying float strength;
-        void main(){
-          vec3 center=modelMatrix[3].xyz;
-          float size=length(modelMatrix[0].xyz);
-          strength=1.-smoothstep(.44,1.8,center.z/size);
-          // Collapse the quad when the light can no longer reach the felt.
-          point=position.xy*step(.00001,strength);
-          vec3 floorPoint=vec3(center.xy+size*point,1.);
-          gl_Position=projectionMatrix*viewMatrix*vec4(floorPoint,1.);
-        }`,
-      fragmentShader:`
-        varying vec2 point;
-        varying float strength;
-        uniform vec3 tone;
-        uniform float spill;
-        #ifdef RAINBOW
-        uniform float phase;
-        ${spectrumShader}
-        #endif
-        void main(){
-          #ifdef RAINBOW
-          float radius=length(point);
-          float angle=atan(point.y,point.x+.00001);
-          vec3 hue=spectrum(angle*.159155+phase*.048+.14*radius);
-          float rays=.85+.15*sin(angle*12.-phase*1.5);
-          float fade=1.-smoothstep(.24,.98,radius);
-          gl_FragColor=vec4(hue+.09,.76*spill*strength*fade*fade*rays);
-          #else
-          float falloff=1.-smoothstep(.23,1.,length(point));
-          gl_FragColor=vec4(tone,.46*spill*strength*falloff*falloff);
-          #endif
-        }`
-    }))
-  }
-  const pool=new T.Mesh(plane,patches.get(id))
-  pool.material.onBeforeRender=lightUniforms
-  pool.name='core-light'
-  if(!mesh.geometry.boundingSphere)mesh.geometry.computeBoundingSphere()
-  pool.scale.setScalar(mesh.geometry.boundingSphere.radius*(fairy?2.24:1.84))
-  pool.renderOrder=-1
-  mesh.add(pool)
-}
